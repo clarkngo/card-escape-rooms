@@ -368,7 +368,7 @@ function run(S) {
       case 'rot': {
         const id = ui.focus; sfx('turn'); st.rot[id] = (st.rot[id] || 0) + 1;
         const el = $('.art.big svg'); if (el) el.style.cssText = turnCss(id);
-        if (C[id].onTurn) { C[id].onTurn(((st.rot[id] % 4) + 4) % 4, api); $('#msg').textContent = st.msg; }
+        if (C[id].onTurn) { C[id].onTurn(((st.rot[id] % 4) + 4) % 4, api); $('#msg').textContent = st.msg; if (ui.nw.length) setTimeout(render, 320); }
         save(); break;
       }
       case 'alRot': if (!ui.al || ui.al.done) return; sfx('turn'); ui.al.r += 90; alPlace(); break;
