@@ -10,19 +10,32 @@
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../engine/engine.css">
 <style>
-/* Neon heist: near-black, cyan and magenta neon, lime for success. */
-:root{--bg:#06070d;--ink:#e8ecff;--mut:#8a93b8;--card:#11162a;--cink:#e8ecff;--acc:#ff2a6d;--fd:"Chakra Petch",system-ui,sans-serif;--fb:"Chakra Petch",system-ui,sans-serif}
+/* Neon heist: near-black, cyan and magenta neon, lime for success.
+   The engine assumes dark text on light cards, so every light-on-dark pairing is set here,
+   and bright neon fills always carry dark text. */
+:root{--bg:#06070d;--ink:#e8ecff;--mut:#9aa3c8;--card:#11162a;--cink:#e8ecff;--acc:#d6105c;--fd:"Chakra Petch",system-ui,sans-serif;--fb:"Chakra Petch",system-ui,sans-serif}
 body{background:radial-gradient(800px 420px at 10% -10%,#00f0ff22,transparent 60%),radial-gradient(700px 400px at 100% 0,#ff2a6d22,transparent 60%),#06070d}
 h1{color:#00f0ff;text-shadow:0 0 12px #00f0ff88;letter-spacing:.04em;text-transform:uppercase}
-.tabs button[aria-selected=true]{background:#ff2a6d;color:#fff;border-color:#ff2a6d}
+.tabs button[aria-selected=true]{background:#d6105c;color:#fff;border-color:#d6105c}
+.tabs button:disabled{opacity:1;color:#9aa3c8;border-color:#9aa3c855}
+/* cards: one dark tint per kind instead of the engine's cream and white */
 .face,.fl{box-shadow:0 0 0 1px #00f0ff55,0 6px 20px #0008}
-.art,.fl .art{background:#06070d}
-.no{background:#ff2a6d}
+.face.item,.fl.item .fr{background:#1b1532}.face.clue,.fl.clue .fr{background:#0d1d28}
+.art,.fl .art,.face.clue .art,.fl.clue .art{background:#06070d}
+.no{background:#d6105c;color:#fff}
+.face.item .no,.fl.item .no{background:#ffb000;color:#06070d}
+.face.clue .no,.fl.clue .no{background:#00f0ff;color:#06070d}
 .chip.ok{background:#c6ff3d;color:#06070d}
+.kd{color:#9aa3c8}
 .cb{background:repeating-linear-gradient(0deg,#00f0ff22 0 2px,transparent 2px 6px),linear-gradient(135deg,#11162a,#1d2440);border-color:#00f0ff}
-.pn{background:#0d1020;color:#e8ecff}.bk{background:#ff2a6d}
-.dl{background:#0d1020}.dl button{background:#1d2440;color:#00f0ff}.dl button:hover{background:#2a3258}
-.res div{background:#11162a}.toast{background:#11162a;color:#e8ecff;border:1px solid #00f0ff}
+/* buttons */
+.btn{background:#00f0ff;color:#06070d}.btn.go{background:#d6105c;color:#fff}.btn.alt{background:transparent;color:#e8ecff}
+.pn{background:#0d1020;color:#e8ecff}
+.bk{background:#1d2440;color:#e8ecff}.bk .btn{background:#00f0ff;color:#06070d}.bk .btn.alt{background:transparent;color:#e8ecff}
+.dl{background:#0d1020}.dl button{background:#1d2440;color:#00f0ff}.dl button:hover{background:#2a3258}.dl span{color:#00f0ff}
+.sq{background:#1d2440;color:#e8ecff}.sq b{background:#2a3258}
+.pk{border-color:#e8ecff33}
+.res div{background:#1d2440}.toast{background:#11162a;color:#e8ecff;border:1px solid #00f0ff}
 </style>
 </head>
 <body>
