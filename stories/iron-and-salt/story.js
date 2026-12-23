@@ -43,6 +43,16 @@ CardEscape.run({
   par: { mistakes: 2, hints: 3, minutes: 15 },
   noEffect: (a, b) => `You try the ${a.t.toLowerCase()} on the ${b.t.toLowerCase()}. The old stories say nothing about that.`,
 
+  // Background sound: layers chosen from the game state (see engine.js, "ambience").
+  ambienceVolume: 2.4,
+  ambience: s => [
+    { id: 'wind', type: 'noise', color: 'pink', filter: 'bandpass', freq: 600, q: .9, gain: s.sc === 'B' ? .07 : .04, swell: { rate: .06, depth: .6 }, sweep: { rate: .04, depth: .5 } },
+    s.sc === 'A' && { id: 'fire', type: 'noise', color: 'brown', freq: 320, gain: .07, swell: { rate: .5, depth: .3 } },
+    s.sc === 'A' && { id: 'crackle', type: 'events', every: [.08, .5], play: (tone, noise) => noise(0, .02, .02 + Math.random() * .05, 2200 + Math.random() * 2500, 2) },
+    s.sc === 'B' && { id: 'cattle', type: 'events', every: [9, 18], play: tone => tone(115 + Math.random() * 20, 0, 1.4, 'sawtooth', .008, 95) },
+    !s.done && { id: 'mara', type: 'drone', notes: [660, 663], wave: 'sine', detune: 0, freq: 2000, gain: s.f.salt ? .002 : .004, swell: { rate: .23, depth: .9 } }
+  ],
+
   start: { scene: 'A', dealt: [2, 3, 4, 5], say: 'Kerstin will not wake. Her breathing is shallow, and the air over her chest is very dark.' },
 
   scenes: {

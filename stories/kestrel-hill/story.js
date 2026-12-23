@@ -57,6 +57,17 @@ CardEscape.run({
   par: { mistakes: 2, hints: 3, minutes: 25 },
   noEffect: (a, b) => `The ${a.t.toLowerCase()} and the ${b.t.toLowerCase()} don’t go together. Upstairs, something drags itself across the floor.`,
 
+  // Background sound: layers chosen from the game state (see engine.js, "ambience").
+  ambienceVolume: 1.2,
+  ambience: s => [
+    { id: 'rain', type: 'noise', color: 'pink', freq: 2400, gain: .03, swell: { rate: .04, depth: .3 } },
+    !s.done && { id: 'dread', type: 'drone', notes: [55, 58.3], wave: 'sawtooth', freq: 240, gain: s.f.shot ? .012 : .025, swell: { rate: .06, depth: .6 } },
+    s.sc === 'A' && { id: 'creaks', type: 'events', every: [6, 13], play: tone => tone(120 + Math.random() * 60, 0, .7, 'sawtooth', .01, 90) },
+    s.sc === 'B' && { id: 'tubes', type: 'drone', notes: [120, 240], wave: 'square', detune: 2, freq: 700, gain: .004, swell: { rate: 3, depth: .4 } },
+    s.sc === 'B' && !s.f.shot && { id: 'groans', type: 'events', every: [5, 10], play: tone => tone(95 + Math.random() * 30, 0, 1.3, 'sawtooth', .012, 70) },
+    s.done && { id: 'rotor', type: 'events', every: [.11, .11], play: (tone, noise) => noise(0, .05, .16, 220, 1.2) }
+  ],
+
   start: { scene: 'A', dealt: [2, 3, 4, 5], say: 'The front doors slammed behind you and will not open. The radio is dead. Somewhere upstairs, something is moving.' },
 
   scenes: {

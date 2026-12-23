@@ -65,6 +65,16 @@ CardEscape.run({
   par: { mistakes: 2, hints: 3, minutes: 25 },
   noEffect: (a, b) => `The ${a.t.toLowerCase()} and the ${b.t.toLowerCase()} have nothing to say to each other. The wind fills the silence.`,
 
+  // Background sound: layers chosen from the game state (see engine.js, "ambience").
+  ambienceVolume: 2,
+  ambience: s => [
+    { id: 'wind', type: 'noise', color: 'pink', filter: 'bandpass', freq: 520, q: .8, gain: s.sc === 'B' ? .11 : .08, swell: { rate: .08, depth: .5 }, sweep: { rate: .06, depth: .5 } },
+    { id: 'sand', type: 'noise', color: 'white', filter: 'highpass', freq: 6000, gain: .008, swell: { rate: .11, depth: .8 } },
+    s.sc === 'A' && s.f.flow && { id: 'drip', type: 'events', every: [3, 7], play: tone => tone(700 + Math.random() * 400, 0, .2, 'sine', .02, 380) },
+    s.sc === 'B' && !s.done && { id: 'deep', type: 'events', every: s.f.lured ? [3, 6] : [12, 22], big: !!s.f.lured, play: (tone, noise, l) => noise(0, 3, l.big ? .3 : .12, 80, 1, 'lowpass', 50) },
+    s.done && { id: 'dawn', type: 'drone', notes: [147, 220, 294], wave: 'triangle', freq: 900, gain: .012, swell: { rate: .08, depth: .4 } }
+  ],
+
   start: { scene: 'A', dealt: [2, 3, 4, 5], say: 'One hour to dawn. After that the sun will kill you, and before that, the Long One might.' },
 
   scenes: {

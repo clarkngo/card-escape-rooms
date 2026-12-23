@@ -47,6 +47,16 @@ CardEscape.run({
   par: { mistakes: 2, hints: 3, minutes: 20 },
   noEffect: (a, b) => `The ${a.t.toLowerCase()} and the ${b.t.toLowerCase()}: no lore you know puts those together.`,
 
+  // Background sound: layers chosen from the game state (see engine.js, "ambience").
+  ambienceVolume: 2,
+  ambience: s => [
+    { id: 'wind', type: 'noise', color: 'pink', freq: 500, gain: .05, swell: { rate: .06, depth: .5 } },
+    !s.done && { id: 'crows', type: 'events', every: [9, 18], play: (tone, noise) => { for (let i = 0; i < 2; i++) noise(i * .3, .2, .05, 1100, 3, 'bandpass', 800); } },
+    s.sc === 'B' && { id: 'river', type: 'noise', color: 'brown', filter: 'bandpass', freq: 450, q: .5, gain: .07, sweep: { rate: .2, depth: .3 } },
+    s.sc === 'B' && s.f.well && !s.done && { id: 'wraith', type: 'drone', notes: [440, 466.2], wave: 'sine', detune: 0, freq: 1500, gain: s.f.bound ? .008 : .004, swell: { rate: .3, depth: .9 } },
+    s.done && { id: 'birds', type: 'events', every: [1, 3], play: tone => { const f = 2600 + Math.random() * 1400; tone(f, 0, .09, 'sine', .01, f * 1.3); tone(f * 1.1, .12, .07, 'sine', .008); } }
+  ],
+
   start: { scene: 'A', dealt: [2, 3, 4, 5, 6, 7], hand: [5, 6, 7], say: 'Wychmere, at dusk. The notice board, the alderman, and a widow who has been waiting for you.' },
 
   scenes: {

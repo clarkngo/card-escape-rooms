@@ -27,6 +27,14 @@ CardEscape.run({
   mistakeWord: 'wrong',
   mistakeNoun: 'codes',
 
+  // Background sound: layers chosen from the game state (see engine.js, "ambience").
+  ambienceVolume: 3,
+  ambience: s => [
+    { id: 'room', type: 'noise', color: 'brown', freq: 200, gain: .06 },
+    { id: 'clock', type: 'events', every: [1, 1], play: (tone, noise) => noise(0, .025, .07, 2800, 3) },
+    { id: 'fire', type: 'events', every: [.1, .6], play: (tone, noise) => noise(0, .02, .03 * Math.random(), 2000 + Math.random() * 2500, 2) }
+  ],
+
   start: { scene: 'study', dealt: [2, 3, 4], say: 'Three cards on the table. Have a look around.' },
 
   scenes: {

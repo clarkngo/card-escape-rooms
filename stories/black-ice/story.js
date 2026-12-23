@@ -49,6 +49,17 @@ CardEscape.run({
   par: { mistakes: 2, hints: 3, minutes: 20 },
   noEffect: (a, b) => `The ${a.t.toLowerCase()} won't interface with the ${b.t.toLowerCase()}. Your HUD flashes: INCOMPATIBLE.`,
 
+  // Background sound: layers chosen from the game state (see engine.js, "ambience").
+  ambienceVolume: 1.7,
+  ambience: s => [
+    { id: 'rain', type: 'noise', color: 'white', filter: 'bandpass', freq: 4200, q: .4, gain: s.sc === 'B' || s.done ? .035 : .012, swell: { rate: .07, depth: .3 } },
+    !s.done && { id: 'synth', type: 'drone', notes: [55, 82.4, 110], wave: 'sawtooth', freq: 700, gain: .012, sweep: { rate: .03, depth: .6 }, swell: { rate: .05, depth: .3 } },
+    s.sc === 'A' && !s.done && { id: 'servers', type: 'noise', color: 'brown', freq: 220, gain: .09 },
+    s.sc === 'A' && !s.done && { id: 'data', type: 'events', every: [.4, 1.8], play: tone => tone(1800 + Math.random() * 2400, 0, .03, 'square', .004) },
+    s.sc === 'B' && { id: 'sirens', type: 'events', every: [18, 32], play: tone => { tone(650, 0, 1.6, 'sine', .006, 820); tone(820, 1.6, 1.6, 'sine', .006, 650); } },
+    s.done && { id: 'height', type: 'noise', color: 'pink', filter: 'bandpass', freq: 900, q: .7, gain: .06, swell: { rate: .1, depth: .5 } }
+  ],
+
   start: { scene: 'A', dealt: [2, 3, 4, 5], say: 'Floor 88, server closet. Twenty minutes until the exec gets back. The cameras are live and a drone is on patrol.' },
 
   scenes: {
