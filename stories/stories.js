@@ -32,6 +32,15 @@ window.STORIES = [
     cover: '<svg viewBox="0 0 160 110" aria-hidden="true"><rect width="160" height="110" fill="#ffe500"/><circle cx="120" cy="28" r="16" fill="#0b0b0b"/><path d="M60 70V20M60 24c-14 4-20 14-22 30h22M60 30c12 2 18 10 20 24H60M86 70V34M86 36c-8 4-12 10-12 20h12" stroke="#0b0b0b" stroke-width="2" fill="#0b0b0b"/><path d="M36 70h66l-8 12H44z" fill="#0b0b0b"/><path d="M0 84c20-6 40 6 60 0s40-6 60 0 30 6 40 0v26H0z" fill="#0b0b0b"/><path d="M6 110l6-18 6 18zM26 110l6-24 6 24zM46 110l6-30 6 30zM66 110l6-18 6 18zM86 110l6-24 6 24zM106 110l6-30 6 30zM126 110l6-18 6 18zM146 110l6-24 6 24z" fill="#ffe500"/></svg>'
   },
   {
+    id: 'theatre-four',
+    path: 'stories/theatre-four/',
+    title: 'Theatre Four',
+    blurb: 'Locked in a hospital equipment depot before dawn. Get out and get an operating theatre ready for the six o’clock case. Uses cards you turn over, rotate and lay on top of each other.',
+    length: '10–20 min',
+    cards: 14,
+    cover: '<svg viewBox="0 0 160 110" aria-hidden="true"><rect width="160" height="110" fill="#0f3d48"/><path d="M80 0v18M80 18l-36 22M80 18l36 22" stroke="#8fa3aa" stroke-width="4"/><path d="M24 44l-14 66h68l-14-66zM96 44l-14 66h68l-14-66z" fill="#fffbe0" opacity=".25"/><ellipse cx="44" cy="44" rx="24" ry="9" fill="#c8d6da"/><ellipse cx="44" cy="46" rx="20" ry="6" fill="#fffbe0"/><ellipse cx="116" cy="44" rx="24" ry="9" fill="#c8d6da"/><ellipse cx="116" cy="46" rx="20" ry="6" fill="#fffbe0"/><rect x="56" y="84" width="48" height="8" rx="3" fill="#4fd1c5"/></svg>'
+  },
+  {
     id: 'locked-study',
     path: 'stories/locked-study/',
     title: 'The Locked Study',
