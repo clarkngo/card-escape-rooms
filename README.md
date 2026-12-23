@@ -53,7 +53,7 @@ Then open http://localhost:8000.
 | `scenes` | Rooms, shown as tabs: `{ key: { name, cards: [ids], desc, open: s => bool } }`. A room without `open` is always available. |
 | `cards` | `{ id: { k, t, art, d, chip } }`, plus the optional `back`, `turn` and `overlay` fields under *Handling cards* below. `k` is `'loc'` (a place on the table), `'item'` or `'clue'` (both go to your hand). `t` is the title. `art(s)` returns SVG drawn in a 160×110 box. `d` is the description, as text or as `s => text`. `chip(s)` returns an optional badge such as `['', 'Locked']` or `['ok', 'Open']`. |
 | `panels` | What a card offers when you open it: `{ id: s => panel or false }`. The panel types are listed below. |
-| `uses` | Card combinations: `{ 'A>B': game => {...} }` runs when you drag card A onto card B. Anything not listed says "Nothing happens". |
+| `uses` | Card combinations: `{ 'A>B': game => {...} }` runs when you drag card A onto card B, or pick B from card A's "Use on a card…" list. Anything not listed says "Nothing happens", and after three of those in a row the game suggests a hint. |
 | `hints` | `{ id: ['first hint', 'second hint', 'answer'] }`. Each hint revealed adds 1 to the count. |
 | `solved` | `{ id: s => bool }`. The hint button hides once a card is solved. |
 | `intro` | `{ art, text, how, button }`. The card shown before play starts. |

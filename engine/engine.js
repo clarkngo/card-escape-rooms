@@ -101,16 +101,16 @@ function run(S) {
     <div class="side"><div id="deck" class="deck" aria-hidden="true"><div class="cb"></div><div class="cb"></div><div class="cb"></div></div><p id="dcount"></p><p id="msg" class="msg" aria-live="polite"></p></div>
     <div id="locs" class="locs"></div>
   </section>
-  <section class="handw" aria-label="Your hand"><div class="hh"><h2>Your hand</h2><p>Drag a card onto another card to use them together, or tap it and choose “Use on a card”.</p></div><div id="hand" class="hand"></div></section>
+  <section class="handw" aria-label="Your hand"><div class="hh"><h2>Your hand</h2><p>Drag a card from here and drop it on a card on the table, or on another card in your hand.</p></div><div id="tip" class="tip" hidden><b>You found a card.</b> To use it, drag it up and drop it on the card you want to use it on. A label shows what you are about to do. Or tap it and press “Use on a card…” to pick from a list.</div><div id="hand" class="hand"></div></section>
 </main>
 <div id="sel" class="selbar" hidden><span id="selt"></span><button data-act="cancel">Cancel</button></div>
-<div id="toast" class="toast" role="status"></div>
+<div id="toast" class="toast" role="status"></div><div id="dlab" class="dlab" hidden></div>
 <div id="ov" class="ov" hidden><div id="fc" class="fc" tabindex="-1" role="dialog" aria-modal="true"></div></div>`;
 
   /* ---------- state ---------- */
-  const st0 = () => ({ v: 1, on: false, sc: S.start.scene || SK[0], hand: [...(S.start.hand || [])], dealt: [...S.start.dealt], f: {}, lk: {}, pz: {}, sq: {}, rot: {}, al: {}, mis: 0, hn: 0, hs: {}, el: 0, done: false, msg: S.start.msg || 'Tap a card to look closer.' });
+  const st0 = () => ({ v: 1, on: false, sc: S.start.scene || SK[0], hand: [...(S.start.hand || [])], dealt: [...S.start.dealt], f: {}, lk: {}, pz: {}, sq: {}, rot: {}, al: {}, tried: false, nope: 0, mis: 0, hn: 0, hs: {}, el: 0, done: false, msg: S.start.msg || 'Tap a card to look closer.' });
   let st = st0(), t0 = performance.now();
-  const ui = { focus: null, sel: null, flip: false, nw: [], shake: false, side: 'f', al: null };
+  const ui = { pf: null, focus: null, sel: null, flip: false, nw: [], shake: false, side: 'f', al: null };
 
   const elapsed = () => st.el + (st.on && !st.done ? performance.now() - t0 : 0);
   const desc = id => { const d = C[id].d; return typeof d === 'function' ? d(st) : d; };
@@ -207,6 +207,13 @@ function run(S) {
     const back = H ? `<h3>Hints · ${c.t}</h3><ol>${H.slice(0, n).map(h => `<li>${h}</li>`).join('')}</ol><div class="fa">${n < H.length ? btn('more', 'Another hint (adds one)', 'alt') : ''}${btn('unflip', 'Back to the card')}</div>` : '';
     return `<div class="fl ${c.k}${ui.flip ? ' on' : ''}"><div class="fr">${front}</div><div class="bk">${back}</div></div>`;
   }
+  /* "Use on a card…": a plain list of every card this one can be used on */
+  function useHTML() {
+    const a = ui.pf, lay = !!C[a].overlay;
+    const item = id => `<button class="pk" data-act="useOn" data-v="${id}"><span class="art">${artSvg(id, C[id].art(st))}</span><b>${C[id].t}</b></button>`;
+    const table = S.scenes[st.sc].cards, hand = st.hand.filter(id => id !== a);
+    return `<div class="fl ${C[a].k}"><div class="fr"><div class="fh"><span class="no">${a}</span><h2 id="ftitle">${lay ? 'Lay' : 'Use'} ${C[a].t} ${lay ? 'over' : 'on'}…</h2></div><p class="fd" style="margin-top:8px">Pick a card.</p><h3 class="pkh">On the table · ${S.scenes[st.sc].name}</h3><div class="pks">${table.map(item).join('')}</div>${hand.length ? `<h3 class="pkh">In your hand</h3><div class="pks">${hand.map(item).join('')}</div>` : ''}<div class="fa">${btn('back', 'Back to the card', 'alt')}${btn('close', 'Close', 'alt')}</div></div><div class="bk"></div></div>`;
+  }
   function alignHTML() {
     const { o, t, x, y, r } = ui.al, O = C[o].overlay, [px, py] = O.pivot || [80, 55];
     return `<div class="fl ${C[t].k}"><div class="fr"><div class="fh"><span class="no">${t}</span><h2 id="ftitle">${C[o].t} on ${C[t].t.toLowerCase()}</h2></div><p class="fd" style="margin-top:8px">${ui.al.done ? 'Lined up.' : `Drag the ${C[o].t.toLowerCase()} to line it up${O.prompt ? '. ' + O.prompt : '.'}`}</p><div class="art big aln${ui.al.done ? ' ok' : ''}"><svg id="alsvg" viewBox="0 0 160 110" aria-label="Drag to move the ${C[o].t.toLowerCase()}; arrow keys also move it, R rotates it" tabindex="0">${C[t].art(st)}<g id="alg" transform="translate(${x} ${y}) rotate(${r} ${px} ${py})">${O.art(st)}</g></svg></div><div class="fa">${ui.al.done ? '' : btn('alRot', 'Rotate it', 'go') + btn('close', 'Put it down', 'alt')}</div></div><div class="bk"></div></div>`;
@@ -239,7 +246,7 @@ function run(S) {
   function renderOv() {
     const ov = $('#ov'), fc = $('#fc');
     let h = '';
-    if (!st.on) h = introHTML(); else if (st.done) h = endHTML(); else if (ui.focus === 'reset') h = resetHTML(); else if (ui.focus === 'align') h = alignHTML(); else if (ui.focus) h = focusHTML(ui.focus);
+    if (!st.on) h = introHTML(); else if (st.done) h = endHTML(); else if (ui.focus === 'reset') h = resetHTML(); else if (ui.focus === 'align') h = alignHTML(); else if (ui.focus === 'use') h = useHTML(); else if (ui.focus) h = focusHTML(ui.focus);
     ui.shake = false;
     if (!h) { ov.hidden = true; fc.innerHTML = ''; return; }
     const was = ov.hidden; ov.hidden = false; fc.innerHTML = h; fc.setAttribute('aria-labelledby', 'ftitle');
@@ -256,6 +263,7 @@ function run(S) {
     const left = DECK - st.dealt.length; $('#dcount').textContent = left === 1 ? '1 card left' : left + ' cards left';
     $('#deck').style.visibility = left ? 'visible' : 'hidden';
     $('#msg').textContent = st.msg;
+    $('#tip').hidden = !(st.on && !st.done && st.hand.length && !st.tried);
     $('#sel').hidden = !ui.sel; if (ui.sel) $('#selt').textContent = `Choose a card to use the ${C[ui.sel].t} on.`;
     document.body.classList.toggle('picking', !!ui.sel);
     renderOv();
@@ -276,6 +284,7 @@ function run(S) {
   function use(a, b) {
     ui.sel = null; ui.focus = null;
     if (a === b) return render();
+    st.tried = true;
     const ov = C[a].overlay && C[a].overlay.on === b ? a : C[b].overlay && C[b].overlay.on === a ? b : null;
     if (ov && !st.al[ov]) {
       const O = C[ov].overlay, s0 = O.start || {};
@@ -283,8 +292,12 @@ function run(S) {
       return render();
     }
     const f = S.uses && S.uses[a + '>' + b];
-    if (f) { try { f(api); } catch (e) { console.error('Card Escape: the handler for ' + a + '>' + b + ' failed', e); } }
-    else { sfx('nope'); say(S.noEffect ? S.noEffect(C[a], C[b]) : `You try the ${C[a].t.toLowerCase()} on the ${C[b].t.toLowerCase()}. Nothing happens.`); }
+    if (f) { st.nope = 0; try { f(api); } catch (e) { console.error('Card Escape: the handler for ' + a + '>' + b + ' failed', e); } }
+    else {
+      sfx('nope'); st.nope = (st.nope || 0) + 1;
+      const t = S.noEffect ? S.noEffect(C[a], C[b]) : `You try the ${C[a].t.toLowerCase()} on the ${C[b].t.toLowerCase()}. Nothing happens.`;
+      say(st.nope >= 3 && S.hints ? t + ' Stuck? Open the card you are trying to solve and press Hint.' : t);
+    }
     render();
   }
   function setMute(m) {
@@ -301,7 +314,9 @@ function run(S) {
       case 'sc': if (!isOpen(d.s)) return; st.sc = d.s; render(); break;
       case 'reset': ui.focus = 'reset'; renderOv(); break;
       case 'doReset': st = st0(); t0 = performance.now(); ui.focus = null; ui.sel = null; ui.flip = false; render(); break;
-      case 'pick': ui.sel = ui.focus; ui.focus = null; render(); break;
+      case 'pick': sfx('click'); ui.pf = ui.focus; ui.focus = 'use'; render(); break;
+      case 'useOn': use(ui.pf, +d.v); break;
+      case 'back': sfx('flip'); ui.focus = ui.pf; render(); break;
       case 'cancel': ui.sel = null; render(); break;
       case 'panel':
         if (!p) return;
@@ -392,16 +407,39 @@ function run(S) {
       if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return;
       const r = drag.el.getBoundingClientRect(), g = drag.el.cloneNode(true);
       g.classList.add('ghost'); g.removeAttribute('data-drop'); g.style.width = r.width + 'px'; g.style.height = r.height + 'px';
-      sfx('lift'); drag.dx = drag.x - r.left; drag.dy = drag.y - r.top; document.body.append(g); drag.g = g; drag.el.classList.add('lift');
+      sfx('lift'); document.body.append(g); drag.g = g; drag.el.classList.add('lift'); document.body.classList.add('dragging');
     }
     e.preventDefault();
-    drag.g.style.left = e.clientX - drag.dx + 'px'; drag.g.style.top = e.clientY - drag.dy + 'px';
-    const t = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-drop]'), tid = t && +t.dataset.id !== drag.id ? t : null;
+    drag.g.style.left = e.clientX + 16 + 'px'; drag.g.style.top = e.clientY + 16 + 'px';
+    if (e.clientY < 70) scrollBy(0, -14); else if (e.clientY > innerHeight - 70) scrollBy(0, 14);
+    const tid = dropTarget(e.clientX, e.clientY, drag.id);
     if (drag.ov !== tid) { drag.ov?.classList.remove('over'); tid?.classList.add('over'); drag.ov = tid; }
+    const lab = $('#dlab'), a = C[drag.id], b = tid && C[+tid.dataset.id];
+    lab.hidden = false; lab.classList.toggle('on', !!b);
+    const lay = b && a.overlay && a.overlay.on === +tid.dataset.id;
+    lab.textContent = b ? `${lay ? 'Lay' : 'Use'} ${a.t} ${lay ? 'over' : 'on'} ${b.t}` : 'Drop it on a card';
+    lab.style.left = e.clientX + 'px'; lab.style.top = e.clientY - 18 + 'px';
   }, { passive: false });
+  /* the card under the pointer, or failing that the nearest one within 28px */
+  function dropTarget(x, y, self) {
+    const hit = document.elementFromPoint(x, y)?.closest('[data-drop]');
+    if (hit && +hit.dataset.id !== self) return hit;
+    let best = null, bd = 28;
+    for (const el of document.querySelectorAll('#locs [data-drop],#hand [data-drop]')) {
+      if (+el.dataset.id === self) continue;
+      const r = el.getBoundingClientRect(), dx = Math.max(r.left - x, 0, x - r.right), dy = Math.max(r.top - y, 0, y - r.bottom), dd = Math.hypot(dx, dy);
+      if (dd < bd) { bd = dd; best = el; }
+    }
+    return best;
+  }
   const endDrag = cancel => {
     if (!drag) return; const d = drag; drag = null;
-    if (d.g) { d.g.remove(); d.el.classList.remove('lift'); d.ov?.classList.remove('over'); if (d.ov && !cancel) use(d.id, +d.ov.dataset.id); return; }
+    if (d.g) {
+      d.g.remove(); d.el.classList.remove('lift'); d.ov?.classList.remove('over'); document.body.classList.remove('dragging'); $('#dlab').hidden = true;
+      if (cancel) return;
+      if (d.ov) use(d.id, +d.ov.dataset.id); else say(`Drop the ${C[d.id].t.toLowerCase()} on a card to use it. Cards light up while you drag.`);
+      return;
+    }
     if (cancel) return;
     if (ui.sel) { if (ui.sel !== d.id) use(ui.sel, d.id); else { ui.sel = null; render(); } } else open(d.id);
   };
