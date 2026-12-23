@@ -122,4 +122,10 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .home::before{content:"← "}
 .tabs[data-one] button{display:none}
 .tabs[data-one] #scn{margin-left:0}
+.seq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.sq{display:flex;align-items:center;gap:10px;min-height:56px;padding:0 12px;border:0;border-radius:12px;background:#1a2b27;color:#e8f2ea;font:600 15px/1.2 var(--fb);text-align:left;cursor:pointer}
+.sq:hover{background:#26433c}
+.sq b{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#26433c;font-size:14px}
+.sq.on b{background:var(--acc);color:#fff}
+.sq:disabled{cursor:default}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
