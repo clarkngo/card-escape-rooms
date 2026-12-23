@@ -14,6 +14,15 @@ window.STORIES = [
     cover: '<svg viewBox="0 0 160 110" aria-hidden="true"><rect width="160" height="110" fill="#123a31"/><circle cx="128" cy="24" r="11" fill="#f4f1df"/><circle cx="133" cy="21" r="10" fill="#123a31"/><circle cx="14" cy="14" r="1" fill="#fff"/><circle cx="52" cy="10" r="1" fill="#fff"/><circle cx="96" cy="8" r="1" fill="#fff"/><circle cx="34" cy="30" r="1" fill="#fff"/><rect y="92" width="160" height="18" fill="#06180f"/><path d="M30 92V58h100v34z" fill="#16392f"/><path d="M30 58c0-26 22-40 50-40s50 14 50 40z" fill="#1f5146"/><rect x="60" y="70" width="18" height="22" fill="#e7c46a" opacity=".75"/><path d="M80 18v74M55 24c-6 10-8 22-8 34v34M105 24c6 10 8 22 8 34v34M30 70h100M38 40h84" stroke="#9fd3c0" stroke-width="1.5" opacity=".55" fill="none"/><rect x="74" y="74" width="12" height="18" fill="#0c221c"/><circle cx="80" cy="15" r="3" fill="#d9b24c"/></svg>'
   },
   {
+    id: 'night-train',
+    path: 'stories/night-train/',
+    title: 'The Night Train to Vell',
+    blurb: 'You wake on an empty sleeper train racing toward a broken bridge. Get out of your compartment, cross the dining car and stop the engine.',
+    length: '20–30 min',
+    cards: 22,
+    cover: '<svg viewBox="0 0 160 110" aria-hidden="true"><rect width="160" height="110" fill="#0c1424"/><circle cx="124" cy="24" r="10" fill="#f4f1df"/><circle cx="16" cy="14" r="1" fill="#fff"/><circle cx="48" cy="8" r="1" fill="#fff"/><circle cx="84" cy="20" r="1" fill="#fff"/><path d="M0 70l30-26 22 16 26-30 30 28 20-14 32 24v32H0z" fill="#1d2a3e"/><path d="M0 76h160" stroke="#3a2a2e" stroke-width="4"/><path d="M8 78v32M8 92c8-12 20-12 28 0M36 78v32M36 92c8-12 20-12 28 0M64 78v32M64 92c8-12 20-12 28 0M92 78v32M92 92c8-12 20-12 28 0M120 78v32M120 92c8-12 20-12 28 0M148 78v32" stroke="#3a2a2e" stroke-width="3" fill="none"/><rect x="22" y="58" width="30" height="16" rx="2" fill="#7a2230"/><rect x="56" y="58" width="30" height="16" rx="2" fill="#7a2230"/><rect x="25" y="61" width="6" height="5" fill="#e7c46a"/><rect x="35" y="61" width="6" height="5" fill="#e7c46a"/><rect x="45" y="61" width="5" height="5" fill="#e7c46a"/><rect x="59" y="61" width="6" height="5" fill="#e7c46a"/><rect x="69" y="61" width="6" height="5" fill="#e7c46a"/><path d="M90 74V56h22l8 8v10z" fill="#2a2e34"/><rect x="96" y="48" width="6" height="8" fill="#2a2e34"/><path d="M99 46c-4-8 4-12 10-16 6-4 16-2 22-8" stroke="#c9d2d6" stroke-width="5" fill="none" opacity=".5" stroke-linecap="round"/><path d="M120 64l40-8v16z" fill="#e7c46a" opacity=".35"/></svg>'
+  },
+  {
     id: 'locked-study',
     path: 'stories/locked-study/',
     title: 'The Locked Study',

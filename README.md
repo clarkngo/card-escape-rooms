@@ -7,6 +7,7 @@ Escape-room games played with cards, in the browser. You flip and search cards, 
 Stories so far:
 
 - **The Midnight Glasshouse** (15–25 min). You're locked in a Victorian glasshouse at midnight.
+- **The Night Train to Vell** (20–30 min). You wake on an empty sleeper train racing toward a broken bridge.
 - **The Locked Study** (5 min). A short example that uses every building block. It's the starting point for writing a new story.
 
 No build step and no dependencies. It's plain HTML, CSS and JavaScript served as static files.
@@ -67,7 +68,11 @@ Panel types:
 { type: 'code',   chars: 'digits' | 'letters', answer: '5386', prompt, fail: 'message', ok: game => { ... } }
 { type: 'pipes',  base: [9 tile masks], start: [quarter turns], inlet: [tile, side], outlet: [tile, side],
                   done: bool, prompt, donePrompt, okSound: 'water', ok: game => { ... } }
+{ type: 'sequence', options: ['a', 'b'] or [{ id, label, sfx }], answer: ['b', 'a'],
+                  prompt, fail: 'message', ok: game => { ... } }
 ```
+
+A `sequence` panel shows buttons to press in order. A full wrong order counts as one mistake and resets.
 
 Pipe tile masks use these bits: 1 is north, 2 east, 4 south, 8 west. The grid can be any square size.
 
@@ -84,6 +89,18 @@ Handlers get a `game` object:
 | `game.win()` | Ends the game and shows the end card. |
 | `game.sfx(name)` | Plays a sound: `flip`, `deal`, `click`, `turn`, `good`, `bad`, `nope`, `door`, `water`, `pour`, `bloom`, `shimmer`, `hint`, `win`. |
 | `game.has(id)` | Whether a card is in the hand. |
+
+### Custom sounds
+
+A story can add its own sounds before calling `run`, built from the engine's synthesizer:
+
+```js
+const { tone, noise, SFX } = CardEscape.audio;
+SFX.whistle = () => [466, 587, 698].forEach(f => tone(f, 0, 1.3, 'sawtooth', .025));
+// later: game.sfx('whistle'), or { sfx: 'whistle' } on a sequence option
+```
+
+`tone(freq, delay, duration, wave, volume, endFreq)` plays a note. `noise(delay, duration, volume, filterFreq, q, filterType, endFreq)` plays filtered noise. The Night Train story uses these for its whistle, steam, sand and brake screech.
 
 Card numbers matter: the deck counter assumes every card id plus the end card is dealt exactly once. If a story numbers its cards differently, set `deckSize`.
 

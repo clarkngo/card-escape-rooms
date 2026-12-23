@@ -69,7 +69,7 @@ const HOW = [
   ['M4 12h12M12 6l6 6-6 6', 'Drag a card from your hand onto another card to use them together.'],
   ['M4 16C4 8 9 4 17 3c0 8-4 13-12 13z', 'A wrong code counts against you. Each hint adds one to your count.']
 ];
-const star = on => svg(`<path d="M20 3l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="${on ? '#ff4f8b' : '#14302a1f'}"/>`, '0 0 40 40');
+const star = on => svg(`<path d="M20 3l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="${on ? 'var(--acc)' : '#14302a1f'}"/>`, '0 0 40 40');
 const DIRS = [[1, 4, -1, 0], [2, 8, 0, 1], [4, 1, 1, 0], [8, 2, 0, -1]]; // N E S W bit, opposite bit, row step, col step
 const rot1 = m => ((m << 1) | (m >> 3)) & 15;
 const fmt = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -108,7 +108,7 @@ function run(S) {
 <div id="ov" class="ov" hidden><div id="fc" class="fc" tabindex="-1" role="dialog" aria-modal="true"></div></div>`;
 
   /* ---------- state ---------- */
-  const st0 = () => ({ v: 1, on: false, sc: S.start.scene || SK[0], hand: [...(S.start.hand || [])], dealt: [...S.start.dealt], f: {}, lk: {}, pz: {}, mis: 0, hn: 0, hs: {}, el: 0, done: false, msg: S.start.msg || 'Tap a card to look closer.' });
+  const st0 = () => ({ v: 1, on: false, sc: S.start.scene || SK[0], hand: [...(S.start.hand || [])], dealt: [...S.start.dealt], f: {}, lk: {}, pz: {}, sq: {}, mis: 0, hn: 0, hs: {}, el: 0, done: false, msg: S.start.msg || 'Tap a card to look closer.' });
   let st = st0(), t0 = performance.now();
   const ui = { focus: null, sel: null, flip: false, nw: [], shake: false };
 
@@ -147,6 +147,7 @@ function run(S) {
   function dials(vals, ch, label) {
     return `<div class="dials">${vals.map((v, i) => `<div class="dl"><button data-act="dial" data-i="${i}" data-d="1" aria-label="${label} ${i + 1} up">${chev(1)}</button><span aria-live="polite">${ch(v)}</span><button data-act="dial" data-i="${i}" data-d="-1" aria-label="${label} ${i + 1} down">${chev(0)}</button></div>`).join('')}</div>`;
   }
+  const opt = o => typeof o === 'string' ? { id: o, label: o } : o;
   const N = p => Math.round(Math.sqrt(p.base.length));
   const pz = (id, p) => st.pz[id] || (st.pz[id] = [...p.start]);
   function flow(id, p) {
@@ -188,6 +189,10 @@ function run(S) {
     if (p.type === 'button' || p.type === 'goto') return pr + btn('panel', p.label, 'go');
     if (p.type === 'code') return pr + dials(lock(id, p), chars(p), p.chars === 'letters' ? 'Letter' : 'Digit') + btn('try', p.tryLabel || 'Try it', 'go');
     if (p.type === 'pipes') return pipesHTML(id, p);
+    if (p.type === 'sequence') {
+      const done = st.sq[id] || [];
+      return pr + `<div class="seq">${p.options.map(opt).map(o => { const k = done.indexOf(o.id); return `<button class="sq${k >= 0 ? ' on' : ''}" data-act="seq" data-v="${o.id}"${k >= 0 ? ' disabled' : ''}><b>${k >= 0 ? k + 1 : ''}</b>${o.label}</button>`; }).join('')}</div>` + (done.length ? btn('seqReset', 'Start again', 'alt') : '');
+    }
     return pr;
   }
   function focusHTML(id) {
@@ -252,7 +257,7 @@ function run(S) {
     ui.sel = null; ui.focus = null;
     if (a === b) return render();
     const f = S.uses && S.uses[a + '>' + b];
-    if (f) f(api);
+    if (f) { try { f(api); } catch (e) { console.error('Card Escape: the handler for ' + a + '>' + b + ' failed', e); } }
     else { sfx('nope'); say(S.noEffect ? S.noEffect(C[a], C[b]) : `You try the ${C[a].t.toLowerCase()} on the ${C[b].t.toLowerCase()}. Nothing happens.`); }
     render();
   }
@@ -298,6 +303,19 @@ function run(S) {
         if (ok) { sfx(p.okSound || 'good'); p.ok(api); setTimeout(render, 650); }
         break;
       }
+      case 'seq': {
+        if (!p) return;
+        const id = ui.focus, o = p.options.map(opt).find(x => x.id === d.v), done = st.sq[id] || (st.sq[id] = []);
+        if (!o || done.includes(o.id)) return;
+        sfx(o.sfx || 'click'); done.push(o.id);
+        if (done.length === p.answer.length) {
+          st.sq[id] = [];
+          if (done.join() === p.answer.join()) { ui.focus = null; p.ok(api); }
+          else miss(p.fail || 'Nothing happens. Try a different order.');
+        }
+        render(); break;
+      }
+      case 'seqReset': sfx('flip'); st.sq[ui.focus] = []; renderOv(); save(); break;
       case 'hint': { sfx('hint'); const id = ui.focus; if (!st.hs[id]) { st.hs[id] = 1; st.hn++; } ui.flip = false; render(); requestAnimationFrame(() => requestAnimationFrame(() => { ui.flip = true; $('.fl')?.classList.add('on'); })); break; }
       case 'more': { sfx('hint'); const id = ui.focus; st.hs[id] = (st.hs[id] || 0) + 1; st.hn++; ui.flip = true; render(); break; }
       case 'unflip': sfx('flip'); ui.flip = false; $('.fl')?.classList.remove('on'); break;
