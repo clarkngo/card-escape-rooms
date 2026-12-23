@@ -128,4 +128,12 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .sq b{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#26433c;font-size:14px}
 .sq.on b{background:var(--acc);color:#fff}
 .sq:disabled{cursor:default}
+.art svg{transition:transform .3s}
+.mark{position:absolute;left:6px;bottom:6px;font:600 13px/1 var(--fb);padding:4px 7px;border-radius:999px;background:#000b;color:#fff}
+.hand .mark{font-size:11px;padding:3px 6px}
+.aln{outline:2px dashed var(--acc);outline-offset:3px}
+.aln svg{touch-action:none;cursor:grab}
+.aln svg:active{cursor:grabbing}
+.aln.ok{outline-style:solid}
+.aln svg:focus-visible{outline:3px solid var(--acc)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

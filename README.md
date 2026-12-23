@@ -51,7 +51,7 @@ Then open http://localhost:8000.
 | `title`, `tagline`, `logo` | Header text, plus an optional inline SVG logo. |
 | `start` | `{ scene, dealt: [card ids on the table at start], hand: [], say: 'first message' }` |
 | `scenes` | Rooms, shown as tabs: `{ key: { name, cards: [ids], desc, open: s => bool } }`. A room without `open` is always available. |
-| `cards` | `{ id: { k, t, art, d, chip } }`. `k` is `'loc'` (a place on the table), `'item'` or `'clue'` (both go to your hand). `t` is the title. `art(s)` returns SVG drawn in a 160×110 box. `d` is the description, as text or as `s => text`. `chip(s)` returns an optional badge such as `['', 'Locked']` or `['ok', 'Open']`. |
+| `cards` | `{ id: { k, t, art, d, chip } }`, plus the optional `back`, `turn` and `overlay` fields under *Handling cards* below. `k` is `'loc'` (a place on the table), `'item'` or `'clue'` (both go to your hand). `t` is the title. `art(s)` returns SVG drawn in a 160×110 box. `d` is the description, as text or as `s => text`. `chip(s)` returns an optional badge such as `['', 'Locked']` or `['ok', 'Open']`. |
 | `panels` | What a card offers when you open it: `{ id: s => panel or false }`. The panel types are listed below. |
 | `uses` | Card combinations: `{ 'A>B': game => {...} }` runs when you drag card A onto card B. Anything not listed says "Nothing happens". |
 | `hints` | `{ id: ['first hint', 'second hint', 'answer'] }`. Each hint revealed adds 1 to the count. |
@@ -76,6 +76,18 @@ Panel types:
 A `sequence` panel shows buttons to press in order. A full wrong order counts as one mistake and resets.
 
 Pipe tile masks use these bits: 1 is north, 2 east, 4 south, 8 west. The grid can be any square size.
+
+### Handling cards
+
+Three optional card fields let players handle a card themselves instead of pressing a button.
+
+| Field | What it does |
+|---|---|
+| `back: { art, d }` | The card has two sides. Its close-up view gets a "Turn it over" button, and the table shows a "2 sides" mark. `art(s)` and `d` work like the front's. |
+| `turn: true` | The close-up view gets a "Rotate" button that turns the card a quarter turn at a time, front and back together. The angle is saved. Add `onTurn: (quarterTurns, game) => {...}` to react to a position (0 to 3). |
+| `overlay: { on, art, ok, start, pivot, tol, prompt }` | Makes a see-through card the player lays over card `on` and lines up by hand. Using the two cards together opens a view of card `on` with `art(s)` drawn on top. The player drags it, or uses the arrow keys, and turns it with the Rotate button or R. When it sits within `tol` units (default 4) of its true place at the right way up, `ok(game)` runs. `start` is where it begins, as `{ x, y, r }` (offset in units of the 160×110 box, and degrees in quarter turns). `pivot` is the point it turns about (default `[80, 55]`). Draw `art` in the same box as card `on`, where it would sit when lined up. |
+
+The Night Train's punched ticket is an `overlay`, and the Locked Study's letter uses `back` and `turn`.
 
 Handlers get a `game` object:
 
