@@ -10,6 +10,15 @@ Stories so far:
 - **The Night Train to Vell** (20–30 min). You wake on an empty sleeper train racing toward a broken bridge.
 - **The Penitent Gull** (15–25 min). A grim pirate story: a cursed ship, eight bells rung, and you are what is left of the crew.
 - **Theatre Four** (10–20 min). A hospital story at an invented device maker: escape the equipment depot and get an operating theatre ready. Shows off cards you turn over, rotate and lay on top of each other.
+- **Dead Air** (20–30 min). 1986: a machine from the future is climbing the stairs of a late-night radio station.
+- **The Glass Sea** (15–25 min). Stranded at a buried dew station on the edge of a deep desert, an hour before dawn.
+- **The Lantern Shrine** (15–20 min). A bright adventure-game shrine: bend the light, beat the Warden, carry the lantern home.
+- **Kestrel Hill** (20–30 min). Survival horror in a forest research lodge, 1998. Combine items, mix herbs, reach the helipad.
+- **Bloodmoon Keep** (15–20 min). A gothic vampire keep under a blood moon, with a whip and a clocktower.
+- **Iron and Salt** (10–20 min). Nordic folklore horror, 1873: a night-rider sits on a sleeping woman's chest.
+- **Black Ice** (15–25 min). A neon megacity heist: loop the cameras and lift a shard from a penthouse safe.
+- **The Hollow Contract** (15–25 min). A monster hunter's contract in a fogbound village.
+- **Shelter Nine** (15–20 min). Retro-futurist survival: the air is failing in a shelter sealed two hundred years ago.
 - **The Locked Study** (5 min). A short example that uses every building block. It's the starting point for writing a new story.
 
 No build step and no dependencies. It's plain HTML, CSS and JavaScript served as static files.
