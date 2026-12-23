@@ -70,6 +70,15 @@ CardEscape.run({
   par: { mistakes: 2, hints: 3, minutes: 20 },
   noEffect: (a, b) => `The ${a.t.toLowerCase()} and the ${b.t.toLowerCase()} have nothing to do with each other.`,
 
+  // Background sound: layers chosen from the game state (see engine.js, "ambience").
+  ambienceVolume: 1.6,
+  ambience: s => [
+    { id: 'hvac', type: 'noise', color: 'brown', freq: 300, gain: .09 },
+    { id: 'lights', type: 'drone', notes: [120, 240], wave: 'sine', detune: 1, gain: .008 },
+    s.sc === 'A' && { id: 'relays', type: 'events', every: [6, 12], play: (tone, noise) => noise(0, .08, .05, 1200, 2) },
+    s.sc === 'B' && { id: 'monitor', type: 'events', every: [1, 1], on: !!s.f.lit, play: (tone, noise, l) => tone(960, 0, .07, 'sine', l.on ? .018 : .006) }
+  ],
+
   start: { scene: 'A', dealt: [2, 3, 4, 5], say: '4:40 a.m. The depot door clicked shut behind you, and the badge reader went red.' },
 
   scenes: {

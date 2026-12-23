@@ -85,6 +85,16 @@ CardEscape.run({
   par: { mistakes: 2, hints: 3, minutes: 25 },
   noEffect: (a, b) => `You press the ${a.t.toLowerCase()} against the ${b.t.toLowerCase()}. The universe declines to care.`,
 
+  // Background sound: layers chosen from the game state (see engine.js, "ambience").
+  ambience: s => [
+    { id: 'sea', type: 'noise', color: 'brown', freq: 420, gain: .14, swell: { rate: .09, depth: .6 }, sweep: { rate: .09, depth: .4 } },
+    { id: 'creaks', type: 'events', every: [3, 7], play: tone => tone(150 + Math.random() * 70, 0, .5 + Math.random() * .5, 'sawtooth', .012, 105) },
+    !s.done && { id: 'dread', type: 'drone', notes: [55, 82.4], wave: 'sawtooth', freq: 260, gain: .02, swell: { rate: .05, depth: .5 } },
+    s.sc === 'A' && { id: 'drips', type: 'events', every: [2, 5], play: tone => tone(800 + Math.random() * 500, 0, .15, 'sine', .02, 400) },
+    s.sc === 'C' && { id: 'rigging', type: 'noise', color: 'pink', filter: 'bandpass', freq: 900, q: 1.4, gain: .04, sweep: { rate: .07, depth: .5 }, swell: { rate: .1, depth: .6 } },
+    s.sc === 'C' && { id: 'bell', type: 'events', every: [14, 24], play: tone => { tone(587, 0, 3, 'sine', .018); tone(1174, 0, 2, 'sine', .006); } }
+  ],
+
   start: { scene: 'A', dealt: [2, 3, 4, 5], say: 'Eight bells. You are in the brig. Bishop the rat is watching you.' },
 
   scenes: {

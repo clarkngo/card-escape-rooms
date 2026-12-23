@@ -47,6 +47,20 @@ CardEscape.run({
   par: { mistakes: 2, hints: 3, minutes: 20 },
   noEffect: (a, b) => `You try the ${a.t.toLowerCase()} on the ${b.t.toLowerCase()}. A cheerful voice from a speaker somewhere says: “Let’s try something else, resident!”`,
 
+  // Background sound: layers chosen from the game state (see engine.js, "ambience").
+  ambienceVolume: 1.4,
+  ambience: s => s.done ? [
+    { id: 'outside', type: 'noise', color: 'pink', freq: 700, gain: .05, swell: { rate: .07, depth: .5 } },
+    { id: 'birds', type: 'events', every: [1, 3], play: tone => { const f = 2600 + Math.random() * 1400; tone(f, 0, .09, 'sine', .01, f * 1.3); tone(f * 1.1, .12, .07, 'sine', .008); } }
+  ] : [
+    { id: 'vents', type: 'noise', color: 'brown', freq: s.f.air ? 600 : 260, gain: s.f.air ? .1 : .07 },
+    { id: 'hum', type: 'drone', notes: [60, 120], wave: 'sine', detune: 1, gain: .012 },
+    !s.f.air && { id: 'rattle', type: 'events', every: [2, 4.5], play: (tone, noise) => noise(0, .12, .05, 700, 3) },
+    s.f.porter && s.sc === 'A' && { id: 'porter', type: 'events', every: [7, 14], play: tone => [1200, 1500].forEach((f, i) => tone(f, i * .08, .06, 'sine', .006)) },
+    { id: 'pa', type: 'events', every: [28, 45], play: tone => { tone(784, 0, .7, 'sine', .015); tone(988, .3, .9, 'sine', .015); } },
+    s.sc === 'B' && { id: 'hall', type: 'drone', notes: [41.2], wave: 'triangle', freq: 200, gain: .014, swell: { rate: .05, depth: .4 } }
+  ],
+
   start: { scene: 'A', dealt: [2, 3, 4, 5], say: 'The scrubber is failing. The oxygen readout says 12% and falling. Nobody else is awake.' },
 
   scenes: {

@@ -16,7 +16,7 @@ const petals = (cx, cy, n, r, fill) => rep(n, i => `<ellipse cx="${cx}" cy="${cy
 
 /* ---------- sound: synthesized with Web Audio, no files ---------- */
 const MUTE_KEY = 'card-escape:mute';
-let AC = null, muted = false;
+let AC = null, muted = false, OUT = null; // OUT: when set, tone() and noise() play into it instead of the speakers
 try { muted = localStorage.getItem(MUTE_KEY) === '1'; } catch (e) {}
 function ac() {
   if (muted) return null;
@@ -27,7 +27,7 @@ function tone(f, t = 0, d = .15, type = 'sine', v = .12, f2) {
   const o = a.createOscillator(), g = a.createGain(), s = a.currentTime + t;
   o.type = type; o.frequency.setValueAtTime(f, s); if (f2) o.frequency.exponentialRampToValueAtTime(f2, s + d);
   g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(v, s + .01); g.gain.exponentialRampToValueAtTime(.001, s + d);
-  o.connect(g).connect(a.destination); o.start(s); o.stop(s + d + .05);
+  o.connect(g).connect(OUT || a.destination); o.start(s); o.stop(s + d + .05);
 }
 function noise(t = 0, d = .12, v = .2, freq = 2000, q = 1, type = 'bandpass', f2) {
   const a = ac(); if (!a) return;
@@ -36,7 +36,7 @@ function noise(t = 0, d = .12, v = .2, freq = 2000, q = 1, type = 'bandpass', f2
   const src = a.createBufferSource(), fl = a.createBiquadFilter(), g = a.createGain(), s = a.currentTime + t;
   src.buffer = b; fl.type = type; fl.frequency.setValueAtTime(freq, s); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, s + d); fl.Q.value = q;
   g.gain.setValueAtTime(v, s); g.gain.exponentialRampToValueAtTime(.001, s + d);
-  src.connect(fl).connect(g).connect(a.destination); src.start(s);
+  src.connect(fl).connect(g).connect(OUT || a.destination); src.start(s);
 }
 const SFX = {
   flip: () => noise(0, .1, .28, 3200, .8, 'bandpass', 1200),
@@ -57,8 +57,104 @@ const SFX = {
 };
 const sfx = (k, ...a) => { if (muted || !SFX[k]) return; try { SFX[k](...a); } catch (e) {} };
 
+/* ---------- ambience: looping background soundscapes, also synthesized ----------
+   A story gives ambience(state) => [layers]. Each layer has an id and a type:
+     noise  {color:'white'|'pink'|'brown', filter, freq, q, gain, swell, sweep}  wind, rain, hum, surf
+     drone  {notes:[Hz], wave, detune, freq, q, gain, swell, sweep}             held tones and pads
+     events {every:[min,max] seconds, play:(tone, noise, layer) => {}}         drips, creaks, crows
+   play only sees the layer's own fields, so put anything it depends on in the layer (e.g. near: true).
+   swell and sweep are slow wobbles {rate (Hz), depth (0..1)} on the volume and the filter.
+   The engine asks again after every move. New layers fade in, missing ones fade out, and a
+   layer whose settings changed crossfades, so a story can change its sound by room or progress. */
+const AMB_KEY = 'card-escape:ambience';
+let ambOn = true;
+try { ambOn = localStorage.getItem(AMB_KEY) !== '0'; } catch (e) {}
+const NOISE = {};
+function noiseBuf(a, color) {
+  if (NOISE[color]) return NOISE[color];
+  const n = a.sampleRate * 4, b = a.createBuffer(1, n, a.sampleRate), c = b.getChannelData(0);
+  let l = 0, b0 = 0, b1 = 0, b2 = 0;
+  for (let i = 0; i < n; i++) {
+    const w = Math.random() * 2 - 1;
+    if (color === 'brown') { l = (l + .02 * w) / 1.02; c[i] = l * 3.5; }
+    else if (color === 'pink') { b0 = .99765 * b0 + w * .099046; b1 = .963 * b1 + w * .2965164; b2 = .57 * b2 + w * 1.0526913; c[i] = (b0 + b1 + b2 + w * .1848) * .18; }
+    else c[i] = w;
+  }
+  return (NOISE[color] = b);
+}
+const Amb = {
+  bus: null, layers: new Map(), live: false, vol: 1,
+  start() {
+    if (this.live) return true;
+    const a = ac(); if (!a) return false;
+    if (!this.bus) { this.bus = a.createGain(); this.bus.connect(a.destination); }
+    this.bus.gain.value = .6 * this.vol;
+    return (this.live = true);
+  },
+  stop() {
+    if (!this.live) return;
+    for (const L of this.layers.values()) this.kill(L, .6);
+    this.layers.clear(); this.live = false;
+  },
+  set(specs) {
+    if (!this.live) return;
+    const want = new Map();
+    for (const sp of specs || []) if (sp && sp.id) want.set(sp.id, { sp, key: JSON.stringify(sp) });
+    for (const [id, L] of this.layers) if (!want.has(id) || want.get(id).key !== L.key) { this.kill(L, 2); this.layers.delete(id); }
+    for (const [id, w] of want) if (!this.layers.has(id)) { try { this.layers.set(id, this.make(w.sp, w.key)); } catch (e) { console.error('Card Escape: ambience layer ' + id + ' failed', e); } }
+  },
+  make(sp, key) {
+    const a = AC, now = a.currentTime, fade = a.createGain(), L = { key, fade, stops: [], timer: 0, dead: false };
+    fade.gain.setValueAtTime(0, now); fade.gain.linearRampToValueAtTime(1, now + (sp.fadeIn ?? 2.5)); fade.connect(this.bus);
+    const wobble = (param, base, o) => {
+      if (!o) return;
+      const os = a.createOscillator(), g = a.createGain();
+      os.frequency.value = o.rate || .1; g.gain.value = base * (o.depth ?? .5);
+      os.connect(g).connect(param); os.start(now + Math.random()); L.stops.push(os);
+    };
+    const chain = () => {
+      const f = a.createBiquadFilter(), g = a.createGain();
+      f.type = sp.filter || 'lowpass'; f.frequency.value = sp.freq || (sp.type === 'drone' ? 900 : 800); f.Q.value = sp.q ?? .7;
+      g.gain.value = sp.gain ?? (sp.type === 'drone' ? .03 : .08);
+      f.connect(g).connect(fade);
+      wobble(g.gain, g.gain.value, sp.swell); wobble(f.frequency, f.frequency.value, sp.sweep);
+      return f;
+    };
+    if (sp.type === 'noise') {
+      const src = a.createBufferSource(); src.buffer = noiseBuf(a, sp.color || 'white'); src.loop = true;
+      src.connect(chain()); src.start(now, Math.random() * 3); L.stops.push(src);
+    } else if (sp.type === 'drone') {
+      const f = chain(), dt = sp.detune ?? 5;
+      for (const hz of sp.notes || []) for (const d of [-dt, dt]) {
+        const o = a.createOscillator(); o.type = sp.wave || 'sine'; o.frequency.value = hz; o.detune.value = d;
+        o.connect(f); o.start(now); L.stops.push(o);
+      }
+    } else if (sp.type === 'events') {
+      const [lo, hi] = sp.every || [4, 10];
+      const next = first => {
+        L.timer = setTimeout(() => {
+          if (L.dead) return;
+          OUT = fade; try { sp.play(tone, noise, sp); } catch (e) {} OUT = null;
+          next();
+        }, ((first ? Math.random() : 0) * lo + lo + Math.random() * (hi - lo)) * 1000);
+      };
+      next(true);
+    }
+    return L;
+  },
+  kill(L, t) {
+    L.dead = true; clearTimeout(L.timer);
+    const now = AC.currentTime;
+    L.fade.gain.cancelScheduledValues(now); L.fade.gain.setValueAtTime(L.fade.gain.value, now); L.fade.gain.linearRampToValueAtTime(0, now + t);
+    setTimeout(() => { for (const o of L.stops) { try { o.stop(); } catch (e) {} } try { L.fade.disconnect(); } catch (e) {} }, t * 1000 + 150);
+  }
+};
+// Nobody wants a background tab humming at them.
+document.addEventListener('visibilitychange', () => { if (!AC) return; if (document.hidden) AC.suspend(); else if (!muted) AC.resume(); });
+
 /* ---------- shared bits ---------- */
 const ICON = {
+  music: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 15V5l9-2v10" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/><circle cx="6" cy="15" r="2.4" fill="currentColor"/><circle cx="15" cy="13" r="2.4" fill="currentColor"/><path class="ax" d="M3 3l14 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
   time: '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 5v5l3 2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
   miss: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16C4 8 9 4 17 3c0 8-4 13-12 13z" fill="#c8a24c"/><path d="M4 16l8-8" stroke="#0a241e" stroke-width="1.5"/></svg>',
   hint: '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="8" r="5.5" fill="#f4f1df"/><rect x="7.5" y="13" width="5" height="4" rx="1" fill="#a7c3b7"/></svg>',
@@ -92,6 +188,7 @@ function run(S) {
     <span class="pill" title="Wrong codes">${ICON.miss}<b id="mis">0</b> ${S.mistakeWord || 'wrong'}</span>
     <span class="pill" title="Hints used">${ICON.hint}<b id="hn">0</b> hints</span>
     <button class="pill" id="mute" data-act="mute" aria-pressed="true">${ICON.sound}<span>Sound on</span></button>
+    ${S.ambience ? `<button class="pill" id="amb" data-act="amb" aria-pressed="true" title="Background sound">${ICON.music}<span>Ambience on</span></button>` : ''}
     <button class="pill" data-act="reset">Start over</button>
   </div>
 </header>
@@ -269,6 +366,7 @@ function run(S) {
     renderOv();
     requestAnimationFrame(fly);
     save();
+    ambSync();
   }
   function fly() {
     const d = $('#deck').getBoundingClientRect(); let i = 0;
@@ -300,6 +398,20 @@ function run(S) {
     }
     render();
   }
+  // Browsers only allow sound after the player has clicked or pressed a key on the page.
+  let gesture = false;
+  function ambSync() {
+    if (!S.ambience) return;
+    Amb.vol = S.ambienceVolume ?? 1;
+    if (ambOn && !muted && st.on && gesture && Amb.start()) { let L = []; try { L = S.ambience(st); } catch (e) { console.error('Card Escape: ambience() failed', e); } Amb.set(L); }
+    else Amb.stop();
+  }
+  for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { if (!gesture) { gesture = true; ambSync(); } }, { capture: true });
+  function setAmb(on) {
+    ambOn = on; try { localStorage.setItem(AMB_KEY, on ? '1' : '0'); } catch (e) {}
+    const b = $('#amb'); if (!b) return;
+    b.setAttribute('aria-pressed', String(on)); b.querySelector('span').textContent = on ? 'Ambience on' : 'Ambience off'; b.querySelector('.ax').style.display = on ? 'none' : '';
+  }
   function setMute(m) {
     muted = m; try { localStorage.setItem(MUTE_KEY, m ? '1' : '0'); } catch (e) {}
     const b = $('#mute'); b.setAttribute('aria-pressed', String(!m)); b.querySelector('span').textContent = m ? 'Sound off' : 'Sound on'; b.querySelector('.wv').style.display = m ? 'none' : '';
@@ -310,7 +422,8 @@ function run(S) {
     switch (a) {
       case 'begin': sfx('flip'); st.on = true; t0 = performance.now(); if (S.start.say) say(S.start.say); render(); break;
       case 'close': close(); break;
-      case 'mute': setMute(!muted); if (!muted) sfx('click'); break;
+      case 'mute': setMute(!muted); if (!muted) sfx('click'); ambSync(); break;
+      case 'amb': setAmb(!ambOn); sfx('click'); ambSync(); break;
       case 'sc': if (!isOpen(d.s)) return; st.sc = d.s; render(); break;
       case 'reset': ui.focus = 'reset'; renderOv(); break;
       case 'doReset': st = st0(); t0 = performance.now(); ui.focus = null; ui.sel = null; ui.flip = false; render(); break;
@@ -451,10 +564,10 @@ function run(S) {
   function save() { try { localStorage.setItem(KEY, JSON.stringify({ ...st, el: elapsed() })); } catch (e) {} }
   let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
   st = saved && saved.v === 1 ? { ...st0(), ...saved } : st0(); t0 = performance.now();
-  setMute(muted);
+  setMute(muted); setAmb(ambOn);
   render();
   setInterval(tick, 1000);
 }
 
-window.CardEscape = { run, h: { svg, rep, petals }, audio: { tone, noise, sfx, SFX } };
+window.CardEscape = { run, h: { svg, rep, petals }, audio: { tone, noise, sfx, SFX, amb: Amb } };
 })();

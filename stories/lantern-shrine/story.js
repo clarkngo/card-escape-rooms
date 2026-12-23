@@ -52,6 +52,17 @@ CardEscape.run({
   par: { mistakes: 2, hints: 3, minutes: 20 },
   noEffect: (a, b) => `You try the ${a.t.toLowerCase()} on the ${b.t.toLowerCase()}. Somewhere, the fox spirit giggles.`,
 
+  // Background sound: layers chosen from the game state (see engine.js, "ambience").
+  ambienceVolume: 1.5,
+  ambience: s => [
+    { id: 'cave', type: 'noise', color: 'brown', freq: 250, gain: .06 },
+    { id: 'drips', type: 'events', every: [2, 5], play: tone => tone(1100 + Math.random() * 900, 0, .14, 'sine', .022, 550) },
+    s.sc !== 'C' && !s.done && { id: 'pad', type: 'drone', notes: [220, 277.2, 329.6], wave: 'triangle', freq: 700, gain: .01, swell: { rate: .07, depth: .5 } },
+    s.sc !== 'C' && { id: 'chimes', type: 'events', every: [5, 11], play: tone => { const n = [880, 988, 1109, 1319, 1480]; for (let i = 0; i < 3; i++) tone(n[Math.floor(Math.random() * 5)], i * .22, 1.2, 'sine', .012); } },
+    s.sc === 'C' && !s.done && { id: 'warden', type: 'drone', notes: [110, 116.5, 165], wave: 'sawtooth', freq: 420, gain: .018, swell: { rate: .5, depth: .4 } },
+    s.done && { id: 'dawn', type: 'drone', notes: [262, 330, 392, 523], wave: 'triangle', freq: 1400, gain: .012, swell: { rate: .1, depth: .3 } }
+  ],
+
   start: { scene: 'A', dealt: [2, 3, 4, 5], say: 'The stone door grinds shut behind you. The fox spirit is gone. A small fox statue watches the hall.' },
 
   scenes: {

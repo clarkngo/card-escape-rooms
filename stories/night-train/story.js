@@ -86,6 +86,19 @@ CardEscape.run({
   ratingName: 'stars',
   par: { mistakes: 2, hints: 4, minutes: 30 },
 
+  // Background sound: layers chosen from the game state (see engine.js, "ambience").
+  ambienceVolume: 1.3,
+  ambience: s => s.done ? [
+    { id: 'night', type: 'noise', color: 'pink', freq: 400, gain: .04, swell: { rate: .06, depth: .4 } },
+    { id: 'crickets', type: 'events', every: [.5, 1.6], play: tone => { const f = 4300 + Math.random() * 500; for (let i = 0; i < 3; i++) tone(f, i * .06, .035, 'sine', .01); } }
+  ] : [
+    { id: 'rumble', type: 'noise', color: 'brown', freq: s.sc === 'C' ? 260 : 170, gain: s.sc === 'C' ? .2 : .15, swell: { rate: .23, depth: .25 } },
+    { id: 'wind', type: 'noise', color: 'pink', filter: 'bandpass', freq: 1400, q: .6, gain: .02, sweep: { rate: .05, depth: .5 } },
+    { id: 'rails', type: 'events', every: [1.15, 1.25], play: (tone, noise) => { noise(0, .05, .14, 650, 1.5); noise(.14, .05, .11, 560, 1.5); } },
+    s.sc === 'B' && { id: 'glasses', type: 'events', every: [3, 7], play: tone => tone(2600 + Math.random() * 1200, 0, .25, 'sine', .01) },
+    s.sc === 'C' && { id: 'firebox', type: 'noise', color: 'brown', filter: 'bandpass', freq: 500, q: .5, gain: .08, swell: { rate: .6, depth: .5 } }
+  ],
+
   start: { scene: 'A', dealt: [2, 3, 4, 5], say: 'The wheels clatter. Find a way out of compartment 7.' },
 
   scenes: {

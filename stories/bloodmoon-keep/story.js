@@ -46,6 +46,17 @@ CardEscape.run({
   par: { mistakes: 2, hints: 3, minutes: 20 },
   noEffect: (a, b) => `You try the ${a.t.toLowerCase()} on the ${b.t.toLowerCase()}. High above, the bell tolls again.`,
 
+  // Background sound: layers chosen from the game state (see engine.js, "ambience").
+  ambienceVolume: 2,
+  ambience: s => [
+    { id: 'wind', type: 'noise', color: 'pink', filter: 'bandpass', freq: 650, q: 1.2, gain: .05, swell: { rate: .07, depth: .6 }, sweep: { rate: .05, depth: .5 } },
+    !s.done && { id: 'organ', type: 'drone', notes: [73.4, 110, 146.8, 174.6], wave: 'sawtooth', freq: 520, gain: .01, swell: { rate: .04, depth: .4 } },
+    s.sc === 'A' && { id: 'candles', type: 'events', every: [.3, 1], play: (tone, noise) => noise(0, .03, .02, 1800, 1) },
+    s.sc === 'B' && !s.f.clock && { id: 'tick', type: 'events', every: [1, 1], play: (tone, noise) => noise(0, .04, .16, 1400, 4) },
+    s.sc === 'B' && !s.f.clock && { id: 'bell', type: 'events', every: [9, 14], play: tone => { tone(98, 0, 4, 'sine', .04); tone(196, 0, 3, 'sine', .015); tone(247, 0, 2.5, 'sine', .006); } },
+    s.done && { id: 'dawn', type: 'drone', notes: [147, 220, 294], wave: 'triangle', freq: 1000, gain: .012, swell: { rate: .08, depth: .4 } }
+  ],
+
   start: { scene: 'A', dealt: [2, 3, 4, 5, 6], hand: [6], say: 'The keep doors boom shut behind you. Far above, the clocktower bell begins to toll midnight.' },
 
   scenes: {

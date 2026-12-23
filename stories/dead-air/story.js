@@ -49,6 +49,16 @@ CardEscape.run({
   par: { mistakes: 2, hints: 3, minutes: 20 },
   noEffect: (a, b) => `The ${a.t.toLowerCase()} does nothing for the ${b.t.toLowerCase()}. On the monitor, the figure keeps walking.`,
 
+  // Background sound: layers chosen from the game state (see engine.js, "ambience").
+  ambienceVolume: 1.2,
+  ambience: s => [
+    { id: 'rain', type: 'noise', color: 'pink', filter: 'highpass', freq: 900, gain: .03, swell: { rate: .05, depth: .3 } },
+    !s.f.power && { id: 'dark', type: 'drone', notes: [41.2, 61.7], wave: 'sawtooth', freq: 180, gain: .03, swell: { rate: .08, depth: .5 } },
+    s.f.power && { id: 'mains', type: 'drone', notes: [60, 120, 180], wave: 'sine', detune: 1, gain: .01 },
+    s.sc === 'B' && s.f.power && { id: 'static', type: 'noise', color: 'white', filter: 'bandpass', freq: 3200, q: .7, gain: .012, swell: { rate: .4, depth: .7 } },
+    !s.done && { id: 'steps', type: 'events', every: s.f.air ? [1.4, 2] : [5, 9], near: !!s.f.air, play: (tone, noise, l) => tone(52, 0, .3, 'sine', l.near ? .08 : .04, 38) }
+  ],
+
   start: { scene: 'A', dealt: [2, 3, 4, 5], say: 'The power died, the studio door sealed, and the lobby camera shows something walking in out of the rain.' },
 
   scenes: {

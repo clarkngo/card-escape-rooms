@@ -61,6 +61,16 @@ CardEscape.run({
   ratingIcon: moonflower,
   par: { mistakes: 2, hints: 3, minutes: 25 },
 
+  // Background sound: layers chosen from the game state (see engine.js, "ambience").
+  ambienceVolume: 2,
+  ambience: s => [
+    { id: 'air', type: 'noise', color: 'pink', freq: 500, gain: .05, swell: { rate: .07, depth: .4 } },
+    { id: 'crickets', type: 'events', every: [.5, 1.6], play: tone => { const f = 4300 + Math.random() * 500; for (let i = 0; i < 3; i++) tone(f, i * .06, .035, 'sine', .01); } },
+    s.sc === 'B' && { id: 'drips', type: 'events', every: [1.2, 3.5], play: tone => tone(900 + Math.random() * 900, 0, .12, 'sine', .03, 420) },
+    s.sc === 'B' && s.f.pipes && { id: 'fountain', type: 'noise', color: 'white', filter: 'bandpass', freq: 1700, q: .9, gain: .035, sweep: { rate: .3, depth: .2 } },
+    s.done && { id: 'dawn', type: 'drone', notes: [196, 247, 294], wave: 'triangle', freq: 1200, gain: .012, swell: { rate: .1, depth: .4 } }
+  ],
+
   start: { scene: 'A', dealt: [2, 3, 4, 5], say: 'Midnight. Start with the potting room.' },
 
   scenes: {

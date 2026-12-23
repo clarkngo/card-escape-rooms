@@ -70,6 +70,7 @@ Then open http://localhost:8000.
 | `end` | `{ no, title, art, text }`. The final card. `no` is its card number. |
 | `par` | Rating thresholds: `{ mistakes: 2, hints: 3, minutes: 25 }`. Going over any one of them costs a star. |
 | `mistakeWord`, `mistakeNoun`, `ratingName`, `ratingIcon` | Optional flavour for labels and the end-screen rating. |
+| `ambience` | Optional background sound: a function of the state returning layers. See [Background sound](#background-sound-ambience). |
 
 Panel types:
 
@@ -124,6 +125,27 @@ SFX.whistle = () => [466, 587, 698].forEach(f => tone(f, 0, 1.3, 'sawtooth', .02
 ```
 
 `tone(freq, delay, duration, wave, volume, endFreq)` plays a note. `noise(delay, duration, volume, filterFreq, q, filterType, endFreq)` plays filtered noise. The Night Train story uses these for its whistle, steam, sand and brake screech.
+
+### Background sound (ambience)
+
+A story can give a looping soundscape, also synthesized, so there are no audio files. `ambience` is a function of the game state that returns a list of layers:
+
+```js
+ambience: s => [
+  { id: 'wind', type: 'noise', color: 'pink', filter: 'bandpass', freq: 600, gain: .05, swell: { rate: .06, depth: .6 } },
+  s.sc === 'A' && { id: 'fire', type: 'noise', color: 'brown', freq: 320, gain: .07 },
+  !s.done && { id: 'dread', type: 'drone', notes: [55, 58.3], wave: 'sawtooth', freq: 240, gain: .02 },
+  { id: 'drips', type: 'events', every: [2, 5], play: tone => tone(1100 + Math.random() * 900, 0, .14, 'sine', .02, 550) }
+],
+```
+
+- `noise` is a steady bed: wind, rain, surf, machine hum. `color` is `white` (hiss), `pink` (wind, rain) or `brown` (rumble). `filter` (default `lowpass`), `freq` and `q` shape it.
+- `drone` holds some notes (`notes` in Hz) through a low-pass filter at `freq`, for pads and hums. `detune` (cents) gives it a slow shimmer.
+- `events` plays `play(tone, noise, layer)` every `every: [min, max]` seconds, for drips, creaks, crows and ticks. `play` only sees the layer's own fields, so put anything it depends on in the layer, such as `near: !!s.f.air`.
+- `gain` is the layer's volume. Keep the whole soundscape quiet: about `.03`–`.15` for noise, `.005`–`.03` for drones and events.
+- `swell` and `sweep` add slow wobbles `{ rate, depth }` to the volume and to the filter.
+
+The engine asks again after every move. New layers fade in, layers that are gone fade out, and a layer whose settings change crossfades. Return falsy entries freely; they are skipped. Sound starts with the first click (browsers require one), stops while the tab is hidden, and has its own **Ambience** button. The **Sound** button silences everything.
 
 Card numbers matter: the deck counter assumes every card id plus the end card is dealt exactly once. If a story numbers its cards differently, set `deckSize`.
 
