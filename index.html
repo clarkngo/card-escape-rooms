@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card Escape Rooms</title>
+<meta name="description" content="Escape-room games played with cards in your browser. Pick a story, flip and drag cards, crack the locks and get out.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="engine/engine.css">
+<style>
+.lib{padding-block:clamp(28px,6vw,64px) 24px}
+.lib h1{font-size:clamp(36px,7vw,56px)}
+.lib p{max-width:60ch;color:var(--mut);font-size:17px;margin:12px 0 0}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:24px;padding-block:24px 72px}
+.story{display:grid;grid-template-rows:auto auto 1fr auto;gap:10px;padding:12px;border-radius:16px;background:var(--card);color:var(--cink);text-decoration:none;box-shadow:inset 0 1px 0 #fff9,0 14px 30px #0009;transition:transform .2s}
+.story:hover,.story:focus-visible{transform:translateY(-6px) rotate(-1deg)}
+.story:focus-visible{outline:3px solid var(--acc);outline-offset:4px}
+.story .art{aspect-ratio:160/110;border-radius:10px}
+.story h2{font-size:24px}
+.story p{margin:0;font-size:15px;line-height:1.4;color:#33504a}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}
+.meta span{padding:4px 10px;border-radius:999px;background:#dce7dd}
+.meta .done{background:var(--acc);color:#fff}
+.meta .go{margin-left:auto;font-weight:600;font-size:15px}
+.write{display:grid;place-content:center;gap:10px;text-align:center;padding:28px;border-radius:16px;border:2px dashed #ffffff40;color:var(--ink);text-decoration:none;min-height:320px}
+.write b{font:600 24px/1.1 var(--fd)}
+.write span{color:var(--mut)}
+.write:hover{border-color:var(--ink)}
+footer{padding-block:0 40px;color:var(--mut);font-size:15px}
+footer a{color:inherit}
+</style>
+</head>
+<body>
+<header class="wrap lib">
+  <h1>Card Escape Rooms</h1>
+  <p>Escape-room games played with cards, right in your browser. Pick a story, flip and search the cards, drag items onto places, crack the locks and get out.</p>
+</header>
+<main class="wrap">
+  <div id="shelf" class="shelf" aria-label="Stories"></div>
+</main>
+<footer class="wrap">Every story runs on the same small engine. <a href="https://github.com/clarkngo/card-escape-rooms">Source on GitHub</a>.</footer>
+<script src="stories/stories.js"></script>
+<script>
+{
+  const fmt = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  const status = id => {
+    try {
+      const s = JSON.parse(localStorage.getItem('card-escape:' + id) || 'null');
+      if (!s) return '';
+      if (s.done) return `<span class="done">Escaped in ${fmt(s.el)}</span>`;
+      if (s.on) return '<span class="done">In progress</span>';
+    } catch (e) {}
+    return '';
+  };
+  document.getElementById('shelf').innerHTML = window.STORIES.map(s => `
+    <a class="story" href="${s.path}">
+      <div class="art">${s.cover}</div>
+      <h2>${s.title}</h2>
+      <p>${s.blurb}</p>
+      <div class="meta"><span>${s.length}</span><span>${s.cards} cards</span>${status(s.id)}<b class="go">Play</b></div>
+    </a>`).join('') + `
+    <a class="write" href="https://github.com/clarkngo/card-escape-rooms#writing-a-story">
+      <b>Write your own</b>
+      <span>Copy the example story folder, change the cards and puzzles, and add it to the shelf.</span>
+    </a>`;
+}
+</script>
+</body>
+</html>

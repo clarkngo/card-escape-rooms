@@ -1,0 +1,25 @@
+/*
+  The story library. Add one entry per story folder.
+  id must match the id passed to CardEscape.run() in that story's story.js
+  (the library uses it to show "In progress" or your escape time).
+*/
+window.STORIES = [
+  {
+    id: 'midnight-glasshouse',
+    path: 'stories/midnight-glasshouse/',
+    title: 'The Midnight Glasshouse',
+    blurb: 'Locked in a Victorian glasshouse at midnight. Fix the fountain, wake the last orchid and find the brass key before dawn.',
+    length: '15–25 min',
+    cards: 18,
+    cover: '<svg viewBox="0 0 160 110" aria-hidden="true"><rect width="160" height="110" fill="#123a31"/><circle cx="128" cy="24" r="11" fill="#f4f1df"/><circle cx="133" cy="21" r="10" fill="#123a31"/><circle cx="14" cy="14" r="1" fill="#fff"/><circle cx="52" cy="10" r="1" fill="#fff"/><circle cx="96" cy="8" r="1" fill="#fff"/><circle cx="34" cy="30" r="1" fill="#fff"/><rect y="92" width="160" height="18" fill="#06180f"/><path d="M30 92V58h100v34z" fill="#16392f"/><path d="M30 58c0-26 22-40 50-40s50 14 50 40z" fill="#1f5146"/><rect x="60" y="70" width="18" height="22" fill="#e7c46a" opacity=".75"/><path d="M80 18v74M55 24c-6 10-8 22-8 34v34M105 24c6 10 8 22 8 34v34M30 70h100M38 40h84" stroke="#9fd3c0" stroke-width="1.5" opacity=".55" fill="none"/><rect x="74" y="74" width="12" height="18" fill="#0c221c"/><circle cx="80" cy="15" r="3" fill="#d9b24c"/></svg>'
+  },
+  {
+    id: 'locked-study',
+    path: 'stories/locked-study/',
+    title: 'The Locked Study',
+    blurb: 'A five-minute example that shows every building block. Copy it to write your own story.',
+    length: '5 min',
+    cards: 6,
+    cover: '<svg viewBox="0 0 160 110" aria-hidden="true"><rect width="160" height="110" fill="#2a1830"/><rect x="58" y="16" width="44" height="80" rx="2" fill="#5e3722"/><rect x="63" y="22" width="15" height="30" fill="#6d4129"/><rect x="82" y="22" width="15" height="30" fill="#6d4129"/><rect x="63" y="58" width="15" height="32" fill="#6d4129"/><rect x="82" y="58" width="15" height="32" fill="#6d4129"/><circle cx="99" cy="60" r="2.5" fill="#d9b24c"/><rect x="108" y="48" width="12" height="16" rx="2" fill="#2a2a2e"/><path d="M58 96 40 110h80l-18-14z" fill="#e7c46a" opacity=".25"/></svg>'
+  }
+];

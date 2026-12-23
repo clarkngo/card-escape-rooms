@@ -1,0 +1,92 @@
+# Card Escape Rooms
+
+Escape-room games played with cards, in the browser. You flip and search cards, drag items from your hand onto places, crack code locks and pipe puzzles, and use hints when you're stuck. A timer, mistakes and hints add up to a 1–3 rating at the end.
+
+**Play:** https://clarkngo.github.io/card-escape-rooms/
+
+Stories so far:
+
+- **The Midnight Glasshouse** (15–25 min). You're locked in a Victorian glasshouse at midnight.
+- **The Locked Study** (5 min). A short example that uses every building block. It's the starting point for writing a new story.
+
+No build step and no dependencies. It's plain HTML, CSS and JavaScript served as static files.
+
+## Layout
+
+```
+index.html                    story library (the home page)
+engine/engine.js              shared game engine: table, deck, hand, drag and drop,
+                              locks, pipe puzzles, hints, timer, scoring, saving, sound
+engine/engine.css             shared look; stories can override its CSS variables
+stories/stories.js            the list of stories shown in the library
+stories/<story-id>/index.html small page that loads the engine and the story
+stories/<story-id>/story.js   the story: art, cards, puzzles, hints, intro and ending
+```
+
+## Run it locally
+
+```bash
+python3 -m http.server 8000
+```
+
+Then open http://localhost:8000.
+
+## Writing a story
+
+1. Copy `stories/locked-study` to `stories/your-story-id`.
+2. In `story.js`, change `id` to `your-story-id` and write your cards and puzzles (see below).
+3. In `index.html` for the story, change the `<title>` and description. You can also override the colours in the `<style>` block (`--bg`, `--card`, `--acc` and so on, listed at the top of `engine/engine.css`).
+4. Add an entry to `stories/stories.js` so the story shows in the library.
+5. Commit and push. GitHub Pages publishes it within a minute or two.
+
+### Story format
+
+`story.js` calls `CardEscape.run({...})` with:
+
+| Field | What it is |
+|---|---|
+| `id` | Unique id. Also the key used to save progress in the browser. |
+| `title`, `tagline`, `logo` | Header text, plus an optional inline SVG logo. |
+| `start` | `{ scene, dealt: [card ids on the table at start], hand: [], say: 'first message' }` |
+| `scenes` | Rooms, shown as tabs: `{ key: { name, cards: [ids], desc, open: s => bool } }`. A room without `open` is always available. |
+| `cards` | `{ id: { k, t, art, d, chip } }`. `k` is `'loc'` (a place on the table), `'item'` or `'clue'` (both go to your hand). `t` is the title. `art(s)` returns SVG drawn in a 160×110 box. `d` is the description, as text or as `s => text`. `chip(s)` returns an optional badge such as `['', 'Locked']` or `['ok', 'Open']`. |
+| `panels` | What a card offers when you open it: `{ id: s => panel or false }`. The panel types are listed below. |
+| `uses` | Card combinations: `{ 'A>B': game => {...} }` runs when you drag card A onto card B. Anything not listed says "Nothing happens". |
+| `hints` | `{ id: ['first hint', 'second hint', 'answer'] }`. Each hint revealed adds 1 to the count. |
+| `solved` | `{ id: s => bool }`. The hint button hides once a card is solved. |
+| `intro` | `{ art, text, how, button }`. The card shown before play starts. |
+| `end` | `{ no, title, art, text }`. The final card. `no` is its card number. |
+| `par` | Rating thresholds: `{ mistakes: 2, hints: 3, minutes: 25 }`. Going over any one of them costs a star. |
+| `mistakeWord`, `mistakeNoun`, `ratingName`, `ratingIcon` | Optional flavour for labels and the end-screen rating. |
+
+Panel types:
+
+```js
+{ type: 'button', label: 'Search the chair', run: game => { ... } }
+{ type: 'goto',   label: 'Go to the palm house', scene: 'B' }
+{ type: 'code',   chars: 'digits' | 'letters', answer: '5386', prompt, fail: 'message', ok: game => { ... } }
+{ type: 'pipes',  base: [9 tile masks], start: [quarter turns], inlet: [tile, side], outlet: [tile, side],
+                  done: bool, prompt, donePrompt, okSound: 'water', ok: game => { ... } }
+```
+
+Pipe tile masks use these bits: 1 is north, 2 east, 4 south, 8 west. The grid can be any square size.
+
+Handlers get a `game` object:
+
+| Call | Does |
+|---|---|
+| `game.f` | Your story's flags. Set anything, e.g. `game.f.door = 1`. It's saved automatically. |
+| `game.deal([ids])` | Deals cards from the deck into the hand. `game.deal(ids, false)` only marks them dealt (use this for place cards in a newly opened room). |
+| `game.drop(id)` | Removes a card from the hand. |
+| `game.say('text')` | Shows a story message. |
+| `game.scene('B')` | Switches rooms. |
+| `game.miss('text')` | Counts a mistake. |
+| `game.win()` | Ends the game and shows the end card. |
+| `game.sfx(name)` | Plays a sound: `flip`, `deal`, `click`, `turn`, `good`, `bad`, `nope`, `door`, `water`, `pour`, `bloom`, `shimmer`, `hint`, `win`. |
+| `game.has(id)` | Whether a card is in the hand. |
+
+Card numbers matter: the deck counter assumes every card id plus the end card is dealt exactly once. If a story numbers its cards differently, set `deckSize`.
+
+## Deploying
+
+GitHub Pages serves the `main` branch from the repository root. The empty `.nojekyll` file tells Pages to serve the files as they are.

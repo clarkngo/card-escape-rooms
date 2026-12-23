@@ -1,0 +1,353 @@
+/*
+  Card Escape engine.
+  A story file calls CardEscape.run(story). See README.md for the story format.
+  Everything here is shared by every story: table, deck, hand, drag and drop,
+  locks, pipe puzzles, hints, timer, scoring, saving and sound.
+*/
+(function () {
+'use strict';
+const $ = s => document.querySelector(s);
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- drawing helpers stories can use ---------- */
+const svg = (i, vb = '0 0 160 110') => `<svg viewBox="${vb}" aria-hidden="true">${i}</svg>`;
+const rep = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
+const petals = (cx, cy, n, r, fill) => rep(n, i => `<ellipse cx="${cx}" cy="${cy - r}" rx="${(r * Math.min(.42, 2.2 / n)).toFixed(2)}" ry="${r}" fill="${fill}" stroke="#00000030" stroke-width=".6" transform="rotate(${i * 360 / n} ${cx} ${cy})"/>`);
+
+/* ---------- sound: synthesized with Web Audio, no files ---------- */
+const MUTE_KEY = 'card-escape:mute';
+let AC = null, muted = false;
+try { muted = localStorage.getItem(MUTE_KEY) === '1'; } catch (e) {}
+function ac() {
+  if (muted) return null;
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); return AC; } catch (e) { return null; }
+}
+function tone(f, t = 0, d = .15, type = 'sine', v = .12, f2) {
+  const a = ac(); if (!a) return;
+  const o = a.createOscillator(), g = a.createGain(), s = a.currentTime + t;
+  o.type = type; o.frequency.setValueAtTime(f, s); if (f2) o.frequency.exponentialRampToValueAtTime(f2, s + d);
+  g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(v, s + .01); g.gain.exponentialRampToValueAtTime(.001, s + d);
+  o.connect(g).connect(a.destination); o.start(s); o.stop(s + d + .05);
+}
+function noise(t = 0, d = .12, v = .2, freq = 2000, q = 1, type = 'bandpass', f2) {
+  const a = ac(); if (!a) return;
+  const n = Math.ceil(a.sampleRate * d), b = a.createBuffer(1, n, a.sampleRate), c = b.getChannelData(0);
+  for (let i = 0; i < n; i++) c[i] = Math.random() * 2 - 1;
+  const src = a.createBufferSource(), fl = a.createBiquadFilter(), g = a.createGain(), s = a.currentTime + t;
+  src.buffer = b; fl.type = type; fl.frequency.setValueAtTime(freq, s); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, s + d); fl.Q.value = q;
+  g.gain.setValueAtTime(v, s); g.gain.exponentialRampToValueAtTime(.001, s + d);
+  src.connect(fl).connect(g).connect(a.destination); src.start(s);
+}
+const SFX = {
+  flip: () => noise(0, .1, .28, 3200, .8, 'bandpass', 1200),
+  lift: () => noise(0, .07, .16, 2400, .8, 'bandpass', 3600),
+  deal: n => { for (let i = 0; i < n; i++) noise(.05 + i * .16, .15, .24, 1600, .7, 'bandpass', 4200); },
+  click: () => { noise(0, .03, .35, 4200, 4); tone(1900, 0, .03, 'square', .025); },
+  turn: () => { tone(210, 0, .09, 'triangle', .12, 150); noise(0, .06, .16, 900, 2); },
+  good: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .09, .55, 'sine', .1)),
+  bad: () => { tone(150, 0, .4, 'sawtooth', .07, 85); tone(156, 0, .4, 'sawtooth', .05, 88); noise(0, .15, .2, 300, 1, 'lowpass'); },
+  nope: () => tone(330, 0, .2, 'triangle', .08, 250),
+  door: () => { noise(0, .14, .5, 260, 1, 'lowpass'); tone(62, .12, 1, 'sawtooth', .05, 48); noise(.12, 1, .13, 420, 7, 'bandpass', 230); },
+  water: () => { noise(0, 1.6, .14, 1300, .5, 'bandpass', 600); for (let i = 0; i < 16; i++) tone(600 + Math.random() * 900, i * .07 + Math.random() * .04, .08, 'sine', .05, 1500 + Math.random() * 700); },
+  pour: () => { noise(0, .9, .12, 900, .6, 'bandpass', 1800); for (let i = 0; i < 8; i++) tone(500 + i * 90, i * .09, .07, 'sine', .04, 900 + i * 120); },
+  bloom: () => [392, 494, 587, 784, 988].forEach((f, i) => tone(f, i * .12, .9, 'sine', .07)),
+  shimmer: () => [1319, 1568, 1976].forEach((f, i) => tone(f, i * .06, .5, 'sine', .05)),
+  hint: () => { noise(0, .1, .25, 3000, .8, 'bandpass', 1200); tone(880, .08, .45, 'sine', .06, 1320); },
+  win: () => { [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, .15 + i * .15, 1.4, 'sine', .09)); [131, 196, 262].forEach(f => tone(f, .15, 2.4, 'triangle', .05)); }
+};
+const sfx = (k, ...a) => { if (muted || !SFX[k]) return; try { SFX[k](...a); } catch (e) {} };
+
+/* ---------- shared bits ---------- */
+const ICON = {
+  time: '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 5v5l3 2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+  miss: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16C4 8 9 4 17 3c0 8-4 13-12 13z" fill="#c8a24c"/><path d="M4 16l8-8" stroke="#0a241e" stroke-width="1.5"/></svg>',
+  hint: '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="8" r="5.5" fill="#f4f1df"/><rect x="7.5" y="13" width="5" height="4" rx="1" fill="#a7c3b7"/></svg>',
+  sound: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8h3l4-4v12l-4-4H3z" fill="currentColor"/><path class="wv" d="M13 7c1.5 1.5 1.5 4.5 0 6M15.5 5c3 3 3 7 0 10" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>'
+};
+const HOW = [
+  ['M3 5h9v14H3zM12 9l6-3 3 12-6 3z', 'Tap any card to look closer, search it, or work its lock.'],
+  ['M4 12h12M12 6l6 6-6 6', 'Drag a card from your hand onto another card to use them together.'],
+  ['M4 16C4 8 9 4 17 3c0 8-4 13-12 13z', 'A wrong code counts against you. Each hint adds one to your count.']
+];
+const star = on => svg(`<path d="M20 3l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="${on ? '#ff4f8b' : '#14302a1f'}"/>`, '0 0 40 40');
+const DIRS = [[1, 4, -1, 0], [2, 8, 0, 1], [4, 1, 1, 0], [8, 2, 0, -1]]; // N E S W bit, opposite bit, row step, col step
+const rot1 = m => ((m << 1) | (m >> 3)) & 15;
+const fmt = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const btn = (act, label, cls = '') => `<button class="btn ${cls}" data-act="${act}">${label}</button>`;
+const chev = up => `<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="${up ? 'M5 12l5-5 5 5' : 'M5 8l5 5 5-5'}" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>`;
+
+function run(S) {
+  const KEY = 'card-escape:' + S.id;
+  const SK = Object.keys(S.scenes);
+  const DECK = S.deckSize || Object.keys(S.cards).length + (S.end ? 1 : 0);
+  const par = Object.assign({ mistakes: 2, hints: 3, minutes: 25 }, S.par);
+  const KIND = Object.assign({ loc: 'Place', item: 'Item', clue: 'Clue' }, S.kinds);
+  const C = S.cards;
+
+  document.body.innerHTML = `
+<header class="wrap top">
+  <div class="brand">${S.logo || ''}<div><a class="home" href="${S.home || '../../'}">All stories</a><h1>${S.title}</h1><p>${S.tagline || 'An escape room played with cards'}</p></div></div>
+  <div class="stats">
+    <span class="pill" title="Time">${ICON.time}<b id="time">0:00</b></span>
+    <span class="pill" title="Wrong codes">${ICON.miss}<b id="mis">0</b> ${S.mistakeWord || 'wrong'}</span>
+    <span class="pill" title="Hints used">${ICON.hint}<b id="hn">0</b> hints</span>
+    <button class="pill" id="mute" data-act="mute" aria-pressed="true">${ICON.sound}<span>Sound on</span></button>
+    <button class="pill" data-act="reset">Start over</button>
+  </div>
+</header>
+<main class="wrap">
+  <div class="tabs" role="tablist" aria-label="Rooms"${SK.length < 2 ? ' data-one' : ''}>${SK.map(k => `<button id="t-${k}" role="tab" data-act="sc" data-s="${k}">${S.scenes[k].name}<span class="lk"> · locked</span></button>`).join('')}<p id="scn"></p></div>
+  <section class="tbl" aria-label="Table">
+    <div class="side"><div id="deck" class="deck" aria-hidden="true"><div class="cb"></div><div class="cb"></div><div class="cb"></div></div><p id="dcount"></p><p id="msg" class="msg" aria-live="polite"></p></div>
+    <div id="locs" class="locs"></div>
+  </section>
+  <section class="handw" aria-label="Your hand"><div class="hh"><h2>Your hand</h2><p>Drag a card onto another card to use them together, or tap it and choose “Use on a card”.</p></div><div id="hand" class="hand"></div></section>
+</main>
+<div id="sel" class="selbar" hidden><span id="selt"></span><button data-act="cancel">Cancel</button></div>
+<div id="toast" class="toast" role="status"></div>
+<div id="ov" class="ov" hidden><div id="fc" class="fc" tabindex="-1" role="dialog" aria-modal="true"></div></div>`;
+
+  /* ---------- state ---------- */
+  const st0 = () => ({ v: 1, on: false, sc: S.start.scene || SK[0], hand: [...(S.start.hand || [])], dealt: [...S.start.dealt], f: {}, lk: {}, pz: {}, mis: 0, hn: 0, hs: {}, el: 0, done: false, msg: S.start.msg || 'Tap a card to look closer.' });
+  let st = st0(), t0 = performance.now();
+  const ui = { focus: null, sel: null, flip: false, nw: [], shake: false };
+
+  const elapsed = () => st.el + (st.on && !st.done ? performance.now() - t0 : 0);
+  const desc = id => { const d = C[id].d; return typeof d === 'function' ? d(st) : d; };
+  const solved = id => !!(S.solved && S.solved[id] && S.solved[id](st));
+  const isOpen = k => !S.scenes[k].open || S.scenes[k].open(st);
+  const spec = id => { const p = S.panels && S.panels[id]; return (p && p(st)) || null; };
+  const chip = id => { const m = C[id].chip && C[id].chip(st); return m ? `<i class="chip ${m[0]}">${m[1]}</i>` : ''; };
+
+  /* ---------- the API story handlers receive ---------- */
+  let tt;
+  function say(t) { st.msg = t; const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('on'), 3800); }
+  function deal(ids, toHand = true) {
+    if (!S.end || !ids.includes(S.end.no)) sfx('deal', Math.min(ids.length, 4));
+    for (const id of ids) { if (!st.dealt.includes(id)) st.dealt.push(id); if (toHand && !st.hand.includes(id)) st.hand.push(id); }
+    ui.nw.push(...ids);
+  }
+  const drop = id => { st.hand = st.hand.filter(x => x !== id); };
+  function miss(t) { sfx('bad'); st.mis++; ui.shake = true; say(t); }
+  function win() { sfx('win'); st.el = elapsed(); st.done = true; if (S.end) deal([S.end.no], false); }
+  const api = {
+    get s() { return st; }, get f() { return st.f; },
+    say, deal, drop, miss, win, sfx,
+    has: id => st.hand.includes(id),
+    scene: k => { st.sc = k; }
+  };
+
+  /* ---------- rendering ---------- */
+  function card(id) {
+    const c = C[id];
+    return `<div class="card" data-id="${id}" data-drop tabindex="0" role="button" aria-label="${c.t}, card ${id}"><div class="face ${c.k}"><div class="ch"><span class="no">${id}</span><b>${c.t}</b></div><div class="art">${svg(c.art(st))}${chip(id)}</div><p>${desc(id)}</p></div><div class="cb"></div></div>`;
+  }
+  const lock = (id, p) => st.lk[id] || (st.lk[id] = Array(String(p.answer).length).fill(0));
+  const chars = p => p.chars === 'letters' ? v => String.fromCharCode(65 + v) : v => String(v);
+  function dials(vals, ch, label) {
+    return `<div class="dials">${vals.map((v, i) => `<div class="dl"><button data-act="dial" data-i="${i}" data-d="1" aria-label="${label} ${i + 1} up">${chev(1)}</button><span aria-live="polite">${ch(v)}</span><button data-act="dial" data-i="${i}" data-d="-1" aria-label="${label} ${i + 1} down">${chev(0)}</button></div>`).join('')}</div>`;
+  }
+  const N = p => Math.round(Math.sqrt(p.base.length));
+  const pz = (id, p) => st.pz[id] || (st.pz[id] = [...p.start]);
+  function flow(id, p) {
+    const n = N(p), R = pz(id, p);
+    const m = p.base.map((b, i) => { let x = b; for (let k = 0; k < ((R[i] % 4) + 4) % 4; k++) x = rot1(x); return x; });
+    const [it, is] = p.inlet, [ot, os] = p.outlet, wet = new Set();
+    if (!(m[it] & is)) return { wet, ok: false };
+    const q = [it]; wet.add(it);
+    while (q.length) {
+      const i = q.shift(), r = i / n | 0, c = i % n;
+      for (const [d, o, dr, dc] of DIRS) {
+        if (!(m[i] & d)) continue;
+        const nr = r + dr, nc = c + dc; if (nr < 0 || nr >= n || nc < 0 || nc >= n) continue;
+        const j = nr * n + nc; if (m[j] & o && !wet.has(j)) { wet.add(j); q.push(j); }
+      }
+    }
+    return { wet, ok: wet.has(ot) && !!(m[ot] & os) };
+  }
+  function stub(tile, side, n) {
+    const r = tile / n | 0, c = tile % n, pos = v => 8 + v * 76 + 29;
+    if (side === 8) return `left:-14px;top:${pos(r)}px;width:18px;height:14px`;
+    if (side === 2) return `right:-14px;top:${pos(r)}px;width:18px;height:14px`;
+    if (side === 1) return `top:-14px;left:${pos(c)}px;width:14px;height:18px`;
+    return `bottom:-14px;left:${pos(c)}px;width:14px;height:18px`;
+  }
+  function tileSvg(b, r, wet) {
+    const L = { 1: 'M36 36V0', 2: 'M36 36H72', 4: 'M36 36V72', 8: 'M36 36H0' }; let d = '';
+    for (const k of [1, 2, 4, 8]) if (b & k) d += L[k];
+    const w = wet ? '#58c4ff' : '#16302a';
+    return `<svg viewBox="0 0 72 72" width="72" height="72" style="transform:rotate(${r * 90}deg)"><path d="${d}" stroke="#9fb3ab" stroke-width="22"/><path class="w" d="${d}" stroke="${w}" stroke-width="10"/><circle cx="36" cy="36" r="13" fill="#9fb3ab"/><circle class="wc" cx="36" cy="36" r="5" fill="${w}"/></svg>`;
+  }
+  function pipesHTML(id, p) {
+    const n = N(p), R = pz(id, p), { wet } = flow(id, p);
+    return `<p>${p.done ? p.donePrompt || 'Connected.' : p.prompt || 'Turn the tiles to connect the inlet to the outlet.'}</p><div class="pipes" style="grid-template-columns:repeat(${n},72px)"><span class="stub" style="${stub(...p.inlet, n)}"></span><span class="stub" style="${stub(...p.outlet, n)}"></span>${p.base.map((b, i) => `<button class="tile" data-act="pipe" data-i="${i}" aria-label="Pipe tile ${i + 1}, turn it"${p.done ? ' disabled' : ''}>${tileSvg(b, R[i], wet.has(i))}</button>`).join('')}</div>`;
+  }
+  function panelHTML(id) {
+    const p = spec(id); if (!p) return '';
+    const pr = p.prompt ? `<p>${p.prompt}</p>` : '';
+    if (p.type === 'button' || p.type === 'goto') return pr + btn('panel', p.label, 'go');
+    if (p.type === 'code') return pr + dials(lock(id, p), chars(p), p.chars === 'letters' ? 'Letter' : 'Digit') + btn('try', p.tryLabel || 'Try it', 'go');
+    if (p.type === 'pipes') return pipesHTML(id, p);
+    return pr;
+  }
+  function focusHTML(id) {
+    const c = C[id], inHand = st.hand.includes(id), H = S.hints && S.hints[id], n = st.hs[id] || 0, p = panelHTML(id);
+    const front = `<div class="fh"><span class="no">${id}</span><h2 id="ftitle">${c.t}</h2><span class="kd">${KIND[c.k]}</span></div><div class="art big">${svg(c.art(st))}</div><p class="fd">${desc(id)}</p>${p ? `<div class="pn${ui.shake ? ' shake' : ''}">${p}</div>` : ''}<div class="fa">${inHand ? btn('pick', 'Use on a card…', 'go') : ''}${H && !solved(id) ? btn('hint', n ? 'See hints' : 'Hint (adds one)', 'alt') : ''}${btn('close', 'Close', 'alt')}</div>`;
+    const back = H ? `<h3>Hints · ${c.t}</h3><ol>${H.slice(0, n).map(h => `<li>${h}</li>`).join('')}</ol><div class="fa">${n < H.length ? btn('more', 'Another hint (adds one)', 'alt') : ''}${btn('unflip', 'Back to the card')}</div>` : '';
+    return `<div class="fl ${c.k}${ui.flip ? ' on' : ''}"><div class="fr">${front}</div><div class="bk">${back}</div></div>`;
+  }
+  function introHTML() {
+    const I = S.intro;
+    return `<div class="fl"><div class="fr">${I.art ? `<div class="art big">${svg(I.art())}</div>` : ''}<h2 id="ftitle" style="font-size:clamp(28px,6vw,38px)">${I.title || S.title}</h2><p class="fd" style="margin-top:10px">${I.text}</p><ul class="how">${(I.how || HOW).map(([d, t]) => `<li>${svg(`<path d="${d}" fill="none" stroke="#c8793d" stroke-width="2" stroke-linejoin="round"/>`, '0 0 22 22')}<span>${t}</span></li>`).join('')}</ul><div class="fa">${btn('begin', I.button || 'Turn the first card', 'go')}</div></div><div class="bk"></div></div>`;
+  }
+  function rating() {
+    if (S.rating) return S.rating(st);
+    let r = 3; if (st.mis > par.mistakes) r--; if (st.hn > par.hints) r--; if (st.el > par.minutes * 60000) r--; return Math.max(1, r);
+  }
+  function endHTML() {
+    const E = S.end, r = rating(), icon = S.ratingIcon || star;
+    return `<div class="fl"><div class="fr"><div class="fh"><span class="no">${E.no}</span><h2 id="ftitle">${E.title}</h2><span class="kd">The end</span></div>${E.art ? `<div class="art big">${svg(E.art())}</div>` : ''}<p class="fd">${E.text}</p><div class="rate" aria-label="${r} of 3 ${S.ratingName || 'stars'}">${[0, 1, 2].map(i => icon(i < r)).join('')}</div><div class="res"><div><b>${fmt(st.el)}</b><span>time</span></div><div><b>${st.mis}</b><span>${S.mistakeWord ? S.mistakeWord + ' ' : 'wrong '}${S.mistakeNoun || 'codes'}</span></div><div><b>${st.hn}</b><span>hints</span></div></div><div class="fa">${btn('doReset', 'Play again', 'go')}<a class="btn alt" style="display:inline-grid;place-items:center;text-decoration:none" href="${S.home || '../../'}">All stories</a></div></div><div class="bk"></div></div>`;
+  }
+  function resetHTML() {
+    return `<div class="fl"><div class="fr"><h2 id="ftitle">Start over?</h2><p class="fd" style="margin-top:10px">The deck is gathered up and shuffled back. Your time, mistakes and hints reset to zero.</p><div class="fa">${btn('doReset', 'Start over', 'go')}${btn('close', 'Keep playing', 'alt')}</div></div><div class="bk"></div></div>`;
+  }
+  function renderOv() {
+    const ov = $('#ov'), fc = $('#fc');
+    let h = '';
+    if (!st.on) h = introHTML(); else if (st.done) h = endHTML(); else if (ui.focus === 'reset') h = resetHTML(); else if (ui.focus) h = focusHTML(ui.focus);
+    ui.shake = false;
+    if (!h) { ov.hidden = true; fc.innerHTML = ''; return; }
+    const was = ov.hidden; ov.hidden = false; fc.innerHTML = h; fc.setAttribute('aria-labelledby', 'ftitle');
+    if (was) fc.focus({ preventScroll: true });
+  }
+  function render() {
+    $('#mis').textContent = st.mis; $('#hn').textContent = st.hn; tick();
+    for (const k of SK) { const b = $('#t-' + k); b.setAttribute('aria-selected', st.sc === k); b.disabled = !isOpen(k); b.querySelector('.lk').hidden = isOpen(k); }
+    const sc = S.scenes[st.sc];
+    $('#scn').textContent = sc.desc || '';
+    $('#locs').style.setProperty('--n', Math.min(4, sc.cards.length));
+    $('#locs').innerHTML = sc.cards.map(card).join('');
+    $('#hand').innerHTML = st.hand.length ? st.hand.map(card).join('') : '<p class="empty">Cards you find land here.</p>';
+    const left = DECK - st.dealt.length; $('#dcount').textContent = left === 1 ? '1 card left' : left + ' cards left';
+    $('#deck').style.visibility = left ? 'visible' : 'hidden';
+    $('#msg').textContent = st.msg;
+    $('#sel').hidden = !ui.sel; if (ui.sel) $('#selt').textContent = `Choose a card to use the ${C[ui.sel].t} on.`;
+    document.body.classList.toggle('picking', !!ui.sel);
+    renderOv();
+    requestAnimationFrame(fly);
+    save();
+  }
+  function fly() {
+    const d = $('#deck').getBoundingClientRect(); let i = 0;
+    for (const id of ui.nw) {
+      const el = document.querySelector(`#locs .card[data-id="${id}"],#hand .card[data-id="${id}"]`); if (!el || RM || !el.animate) continue;
+      const r = el.getBoundingClientRect(), dx = d.left + d.width / 2 - (r.left + r.width / 2), dy = d.top + d.height / 2 - (r.top + r.height / 2), s = d.width / r.width;
+      el.animate([{ transform: `translate(${dx}px,${dy}px) scale(${s}) rotateY(180deg) rotate(-6deg)` }, { transform: 'none' }], { duration: 750, delay: i++ * 160, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
+    }
+    ui.nw = [];
+  }
+  function open(id) { sfx('flip'); ui.focus = id; ui.flip = false; render(); }
+  function close() { ui.focus = null; ui.flip = false; render(); }
+  function use(a, b) {
+    ui.sel = null; ui.focus = null;
+    if (a === b) return render();
+    const f = S.uses && S.uses[a + '>' + b];
+    if (f) f(api);
+    else { sfx('nope'); say(S.noEffect ? S.noEffect(C[a], C[b]) : `You try the ${C[a].t.toLowerCase()} on the ${C[b].t.toLowerCase()}. Nothing happens.`); }
+    render();
+  }
+  function setMute(m) {
+    muted = m; try { localStorage.setItem(MUTE_KEY, m ? '1' : '0'); } catch (e) {}
+    const b = $('#mute'); b.setAttribute('aria-pressed', String(!m)); b.querySelector('span').textContent = m ? 'Sound off' : 'Sound on'; b.querySelector('.wv').style.display = m ? 'none' : '';
+  }
+
+  function act(a, d) {
+    const i = +d.i, dir = +d.d, p = ui.focus && ui.focus !== 'reset' ? spec(ui.focus) : null;
+    switch (a) {
+      case 'begin': sfx('flip'); st.on = true; t0 = performance.now(); if (S.start.say) say(S.start.say); render(); break;
+      case 'close': close(); break;
+      case 'mute': setMute(!muted); if (!muted) sfx('click'); break;
+      case 'sc': if (!isOpen(d.s)) return; st.sc = d.s; render(); break;
+      case 'reset': ui.focus = 'reset'; renderOv(); break;
+      case 'doReset': st = st0(); t0 = performance.now(); ui.focus = null; ui.sel = null; ui.flip = false; render(); break;
+      case 'pick': ui.sel = ui.focus; ui.focus = null; render(); break;
+      case 'cancel': ui.sel = null; render(); break;
+      case 'panel':
+        if (!p) return;
+        ui.focus = null;
+        if (p.type === 'goto') st.sc = p.scene; else p.run(api);
+        render(); break;
+      case 'dial': {
+        if (!p) return; sfx('click');
+        const L = lock(ui.focus, p), m = p.chars === 'letters' ? 26 : 10;
+        L[i] = (L[i] + dir + m) % m; renderOv(); save(); break;
+      }
+      case 'try': {
+        if (!p) return;
+        const v = lock(ui.focus, p).map(chars(p)).join('');
+        if (v === String(p.answer).toUpperCase()) { sfx('good'); ui.focus = null; p.ok(api); }
+        else miss(p.fail || 'That isn’t it.');
+        render(); break;
+      }
+      case 'pipe': {
+        if (!p || p.done) return; sfx('turn');
+        const id = ui.focus, R = pz(id, p); R[i]++;
+        const { wet, ok } = flow(id, p);
+        document.querySelectorAll('.tile').forEach((b, k) => { const s = b.querySelector('svg'); s.style.transform = `rotate(${R[k] * 90}deg)`; const w = wet.has(k) ? '#58c4ff' : '#16302a'; s.querySelector('.w').setAttribute('stroke', w); s.querySelector('.wc').setAttribute('fill', w); });
+        save();
+        if (ok) { sfx(p.okSound || 'good'); p.ok(api); setTimeout(render, 650); }
+        break;
+      }
+      case 'hint': { sfx('hint'); const id = ui.focus; if (!st.hs[id]) { st.hs[id] = 1; st.hn++; } ui.flip = false; render(); requestAnimationFrame(() => requestAnimationFrame(() => { ui.flip = true; $('.fl')?.classList.add('on'); })); break; }
+      case 'more': { sfx('hint'); const id = ui.focus; st.hs[id] = (st.hs[id] || 0) + 1; st.hn++; ui.flip = true; render(); break; }
+      case 'unflip': sfx('flip'); ui.flip = false; $('.fl')?.classList.remove('on'); break;
+    }
+  }
+
+  /* ---------- events ---------- */
+  document.addEventListener('click', e => {
+    const a = e.target.closest('[data-act]'); if (a) { act(a.dataset.act, a.dataset); return; }
+    if (e.target.id === 'ov' && st.on && !st.done) { close(); return; }
+    const c = e.target.closest('#locs .card'); if (c) { const id = +c.dataset.id; if (ui.sel) use(ui.sel, id); else open(id); }
+  });
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape') { if (ui.sel) { ui.sel = null; render(); } else if (ui.focus) close(); return; }
+    const c = e.target.classList && e.target.classList.contains('card') ? e.target : null;
+    if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); const id = +c.dataset.id; if (ui.sel && ui.sel !== id) use(ui.sel, id); else if (ui.sel === id) { ui.sel = null; render(); } else open(id); }
+  });
+  let drag = null;
+  $('#hand').addEventListener('pointerdown', e => { const c = e.target.closest('.card'); if (!c || e.button > 0) return; drag = { id: +c.dataset.id, x: e.clientX, y: e.clientY, el: c, g: null, ov: null }; });
+  addEventListener('pointermove', e => {
+    if (!drag) return;
+    if (!drag.g) {
+      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return;
+      const r = drag.el.getBoundingClientRect(), g = drag.el.cloneNode(true);
+      g.classList.add('ghost'); g.removeAttribute('data-drop'); g.style.width = r.width + 'px'; g.style.height = r.height + 'px';
+      sfx('lift'); drag.dx = drag.x - r.left; drag.dy = drag.y - r.top; document.body.append(g); drag.g = g; drag.el.classList.add('lift');
+    }
+    e.preventDefault();
+    drag.g.style.left = e.clientX - drag.dx + 'px'; drag.g.style.top = e.clientY - drag.dy + 'px';
+    const t = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-drop]'), tid = t && +t.dataset.id !== drag.id ? t : null;
+    if (drag.ov !== tid) { drag.ov?.classList.remove('over'); tid?.classList.add('over'); drag.ov = tid; }
+  }, { passive: false });
+  const endDrag = cancel => {
+    if (!drag) return; const d = drag; drag = null;
+    if (d.g) { d.g.remove(); d.el.classList.remove('lift'); d.ov?.classList.remove('over'); if (d.ov && !cancel) use(d.id, +d.ov.dataset.id); return; }
+    if (cancel) return;
+    if (ui.sel) { if (ui.sel !== d.id) use(ui.sel, d.id); else { ui.sel = null; render(); } } else open(d.id);
+  };
+  addEventListener('pointerup', () => endDrag(false));
+  addEventListener('pointercancel', () => endDrag(true));
+
+  /* ---------- time and saving ---------- */
+  function tick() { $('#time').textContent = fmt(elapsed()); }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ ...st, el: elapsed() })); } catch (e) {} }
+  let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+  st = saved && saved.v === 1 ? { ...st0(), ...saved } : st0(); t0 = performance.now();
+  setMute(muted);
+  render();
+  setInterval(tick, 1000);
+}
+
+window.CardEscape = { run, h: { svg, rep, petals }, audio: { tone, noise, sfx, SFX } };
+})();
