@@ -8,6 +8,7 @@ Stories so far:
 
 - **The Midnight Glasshouse** (15–25 min). You're locked in a Victorian glasshouse at midnight.
 - **The Night Train to Vell** (20–30 min). You wake on an empty sleeper train racing toward a broken bridge.
+- **The Penitent Gull** (15–25 min). A grim pirate story: a cursed ship, eight bells rung, and you are what is left of the crew.
 - **The Locked Study** (5 min). A short example that uses every building block. It's the starting point for writing a new story.
 
 No build step and no dependencies. It's plain HTML, CSS and JavaScript served as static files.

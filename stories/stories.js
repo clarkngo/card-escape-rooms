@@ -23,6 +23,15 @@ window.STORIES = [
     cover: '<svg viewBox="0 0 160 110" aria-hidden="true"><rect width="160" height="110" fill="#0c1424"/><circle cx="124" cy="24" r="10" fill="#f4f1df"/><circle cx="16" cy="14" r="1" fill="#fff"/><circle cx="48" cy="8" r="1" fill="#fff"/><circle cx="84" cy="20" r="1" fill="#fff"/><path d="M0 70l30-26 22 16 26-30 30 28 20-14 32 24v32H0z" fill="#1d2a3e"/><path d="M0 76h160" stroke="#3a2a2e" stroke-width="4"/><path d="M8 78v32M8 92c8-12 20-12 28 0M36 78v32M36 92c8-12 20-12 28 0M64 78v32M64 92c8-12 20-12 28 0M92 78v32M92 92c8-12 20-12 28 0M120 78v32M120 92c8-12 20-12 28 0M148 78v32" stroke="#3a2a2e" stroke-width="3" fill="none"/><rect x="22" y="58" width="30" height="16" rx="2" fill="#7a2230"/><rect x="56" y="58" width="30" height="16" rx="2" fill="#7a2230"/><rect x="25" y="61" width="6" height="5" fill="#e7c46a"/><rect x="35" y="61" width="6" height="5" fill="#e7c46a"/><rect x="45" y="61" width="5" height="5" fill="#e7c46a"/><rect x="59" y="61" width="6" height="5" fill="#e7c46a"/><rect x="69" y="61" width="6" height="5" fill="#e7c46a"/><path d="M90 74V56h22l8 8v10z" fill="#2a2e34"/><rect x="96" y="48" width="6" height="8" fill="#2a2e34"/><path d="M99 46c-4-8 4-12 10-16 6-4 16-2 22-8" stroke="#c9d2d6" stroke-width="5" fill="none" opacity=".5" stroke-linecap="round"/><path d="M120 64l40-8v16z" fill="#e7c46a" opacity=".35"/></svg>'
   },
   {
+    id: 'penitent-gull',
+    path: 'stories/penitent-gull/',
+    title: 'The Penitent Gull',
+    blurb: 'A cursed pirate ship. Eight bells have rung, and you are what is left of the crew. Get out of the brig, name the thing below and pay its debt.',
+    length: '15–25 min',
+    cards: 19,
+    cover: '<svg viewBox="0 0 160 110" aria-hidden="true"><rect width="160" height="110" fill="#ffe500"/><circle cx="120" cy="28" r="16" fill="#0b0b0b"/><path d="M60 70V20M60 24c-14 4-20 14-22 30h22M60 30c12 2 18 10 20 24H60M86 70V34M86 36c-8 4-12 10-12 20h12" stroke="#0b0b0b" stroke-width="2" fill="#0b0b0b"/><path d="M36 70h66l-8 12H44z" fill="#0b0b0b"/><path d="M0 84c20-6 40 6 60 0s40-6 60 0 30 6 40 0v26H0z" fill="#0b0b0b"/><path d="M6 110l6-18 6 18zM26 110l6-24 6 24zM46 110l6-30 6 30zM66 110l6-18 6 18zM86 110l6-24 6 24zM106 110l6-30 6 30zM126 110l6-18 6 18zM146 110l6-24 6 24z" fill="#ffe500"/></svg>'
+  },
+  {
     id: 'locked-study',
     path: 'stories/locked-study/',
     title: 'The Locked Study',
