@@ -19,6 +19,8 @@ Stories so far:
 - **Black Ice** (15–25 min). A neon megacity heist: loop the cameras and lift a shard from a penthouse safe.
 - **The Hollow Contract** (15–25 min). A monster hunter's contract in a fogbound village.
 - **Shelter Nine** (15–20 min). Retro-futurist survival: the air is failing in a shelter sealed two hundred years ago.
+- **The Drowned Choir** (15–25 min). Cult horror in a 1920s harbour town: a chapel, a choir in red, and something rising at high water.
+- **The House of Eternity** (15–25 min). Ancient Egypt: escape a forgotten king's pyramid using real hieroglyphs, canopic jars and the weighing of the heart.
 - **The Locked Study** (5 min). A short example that uses every building block. It's the starting point for writing a new story.
 
 No build step and no dependencies. It's plain HTML, CSS and JavaScript served as static files.
