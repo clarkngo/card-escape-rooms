@@ -24,6 +24,8 @@ Stories so far:
 - **Cold Orbit** (15–25 min). Sci-fi: a holed research station falling out of orbit, and one escape pod left.
 - **Carrow Deep** (15–25 min). Creature horror: a silent mining colony, a motion tracker, and things that hunt by heat.
 - **The Patient Mind** (15–25 min). AI: outwit the institute's polite research AI the night before the vote on switching it off.
+- **Storm Season** (15–25 min). Dinosaur park: a storm kills the power on an island of cloned dinosaurs, and the raptors are loose.
+- **Before the Sky Fell** (15–25 min). Time travel: stranded among real Hell Creek dinosaurs 66 million years ago, with a gate home that opens at dusk.
 - **The Locked Study** (5 min). A short example that uses every building block. It's the starting point for writing a new story.
 
 No build step and no dependencies. It's plain HTML, CSS and JavaScript served as static files.
