@@ -122,6 +122,24 @@ window.STORIES = [
     cover: '<svg viewBox="0 0 160 110" aria-hidden="true"><rect width="160" height="110" fill="#2f8a8a"/><path d="M80 55L200 55" stroke="#e0a82e" stroke-width="8" opacity=".22"/><path d="M80 55L177 126" stroke="#e0a82e" stroke-width="8" opacity=".22"/><path d="M80 55L117 169" stroke="#e0a82e" stroke-width="8" opacity=".22"/><path d="M80 55L43 169" stroke="#e0a82e" stroke-width="8" opacity=".22"/><path d="M80 55L-17 126" stroke="#e0a82e" stroke-width="8" opacity=".22"/><path d="M80 55L-40 55" stroke="#e0a82e" stroke-width="8" opacity=".22"/><path d="M80 55L-17 -15" stroke="#e0a82e" stroke-width="8" opacity=".22"/><path d="M80 55L43 -59" stroke="#e0a82e" stroke-width="8" opacity=".22"/><path d="M80 55L117 -59" stroke="#e0a82e" stroke-width="8" opacity=".22"/><path d="M80 55L177 -16" stroke="#e0a82e" stroke-width="8" opacity=".22"/><circle cx="80" cy="55" r="36" fill="#7d8a8c"/><circle cx="80" cy="55" r="29" fill="#8d9a9c"/><circle cx="80" cy="55" r="10" fill="#e0a82e"/><text x="80" y="59" font-size="10" text-anchor="middle" fill="#22282a" font-family="Righteous, system-ui, sans-serif">9</text></svg>'
   },
   {
+    id: 'drowned-choir',
+    path: 'stories/drowned-choir/',
+    title: 'The Drowned Choir',
+    blurb: 'Saltmarrow, 1924. A cult has locked you in its chapel vestry, and at high water tonight it will sing something up out of the sea. Get out, and stop the song.',
+    length: '15–25 min',
+    cards: 14,
+    cover: '<svg viewBox="0 0 160 110" aria-hidden="true"><rect width="160" height="110" fill="#081a1b"/><path d="M0 84c20-6 40 6 60 0s40-6 60 0 30 4 40 0v26H0z" fill="#0f2a2a"/><path d="M56 84V40l24-22 24 22v44z" fill="#1c201e"/><rect x="74" y="54" width="12" height="18" rx="6" fill="#f0a63c"/><path d="M71 36c3-5 6-5 9 0s6 5 9 0M71 42c3-5 6-5 9 0s6 5 9 0" stroke="#7fd1b9" stroke-width="2.2" fill="none"/><circle cx="128" cy="22" r="9" fill="#d9d2bf" opacity=".8"/></svg>'
+  },
+  {
+    id: 'house-of-eternity',
+    path: 'stories/house-of-eternity/',
+    title: 'The House of Eternity',
+    blurb: 'Trapped in the lost pyramid of a forgotten king. Read his name in hieroglyphs, set the canopic jars, weigh the heart, and bring in the sun.',
+    length: '15–25 min',
+    cards: 13,
+    cover: '<svg viewBox="0 0 160 110" aria-hidden="true"><rect width="160" height="110" fill="#f0c070"/><circle cx="122" cy="26" r="14" fill="#fff2c0"/><path d="M0 110V88h160v22z" fill="#a8834a"/><path d="M30 88L80 24l50 64z" fill="#d9b47a"/><path d="M80 24l50 64H80z" fill="#a8834a"/><rect x="74" y="74" width="12" height="14" fill="#1a120a"/><ellipse cx="80" cy="50" rx="8" ry="3.6" fill="#a8442a"/></svg>'
+  },
+  {
     id: 'locked-study',
     path: 'stories/locked-study/',
     title: 'The Locked Study',
