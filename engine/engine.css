@@ -85,6 +85,8 @@ body.picking #locs .face,body.picking #hand .face{outline:2px dashed #ff4f8b;out
 .art.big{aspect-ratio:160/110;margin:14px 0 12px;border-radius:12px}
 .fl.clue .art{background:#dde8de}
 .fd{margin:0 0 14px}
+.kick{margin:14px 0 2px;font-size:13px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.chap .art.big{margin-bottom:4px}
 .pn{background:#dce7dd;border-radius:14px;padding:14px;margin-bottom:14px}
 .pn p{margin:0 0 10px;font-size:15px}
 .fa{display:flex;flex-wrap:wrap;gap:8px}

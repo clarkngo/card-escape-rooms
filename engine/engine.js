@@ -205,7 +205,7 @@ function run(S) {
 <div id="ov" class="ov" hidden><div id="fc" class="fc" tabindex="-1" role="dialog" aria-modal="true"></div></div>`;
 
   /* ---------- state ---------- */
-  const st0 = () => ({ v: 1, on: false, sc: S.start.scene || SK[0], hand: [...(S.start.hand || [])], dealt: [...S.start.dealt], f: {}, lk: {}, pz: {}, sq: {}, rot: {}, al: {}, tried: false, nope: 0, mis: 0, hn: 0, hs: {}, el: 0, done: false, msg: S.start.msg || 'Tap a card to look closer.' });
+  const st0 = () => ({ v: 1, on: false, sc: S.start.scene || SK[0], hand: [...(S.start.hand || [])], dealt: [...S.start.dealt], f: {}, lk: {}, pz: {}, sq: {}, rot: {}, al: {}, tried: false, nope: 0, mis: 0, hn: 0, hs: {}, ch: {}, el: 0, done: false, msg: S.start.msg || 'Tap a card to look closer.' });
   let st = st0(), t0 = performance.now();
   const ui = { pf: null, focus: null, sel: null, flip: false, nw: [], shake: false, side: 'f', al: null };
 
@@ -242,7 +242,8 @@ function run(S) {
   /* a card's art, turned by however many quarter turns the player has given it */
   const turnCss = id => { const r = st.rot[id] || 0, q = ((r % 4) + 4) % 4; return `transform:rotate(${r * 90}deg)${q % 2 ? ' scale(.6875)' : ''}`; };
   const artSvg = (id, inner) => st.rot[id] ? svg(inner).replace('<svg ', `<svg style="${turnCss(id)}" `) : svg(inner);
-  const lock = (id, p) => st.lk[id] || (st.lk[id] = Array(String(p.answer).length).fill(0));
+  /* a code panel's wheels; give the panel a `lock` name when one card has more than one code lock */
+  const lock = (id, p) => { const k = p.lock ? id + ':' + p.lock : id; return st.lk[k] || (st.lk[k] = Array(String(p.answer).length).fill(0)); };
   const chars = p => p.chars === 'letters' ? v => String.fromCharCode(65 + v) : v => String(v);
   function dials(vals, ch, label) {
     return `<div class="dials">${vals.map((v, i) => `<div class="dl"><button data-act="dial" data-i="${i}" data-d="1" aria-label="${label} ${i + 1} up">${chev(1)}</button><span aria-live="polite">${ch(v)}</span><button data-act="dial" data-i="${i}" data-d="-1" aria-label="${label} ${i + 1} down">${chev(0)}</button></div>`).join('')}</div>`;
@@ -337,13 +338,19 @@ function run(S) {
     const E = S.end, r = rating(), icon = S.ratingIcon || star;
     return `<div class="fl"><div class="fr"><div class="fh"><span class="no">${E.no}</span><h2 id="ftitle">${E.title}</h2><span class="kd">The end</span></div>${E.art ? `<div class="art big">${svg(E.art())}</div>` : ''}<p class="fd">${E.text}</p><div class="rate" aria-label="${r} of 3 ${S.ratingName || 'stars'}">${[0, 1, 2].map(i => icon(i < r)).join('')}</div><div class="res"><div><b>${fmt(st.el)}</b><span>time</span></div><div><b>${st.mis}</b><span>${S.mistakeWord ? S.mistakeWord + ' ' : 'wrong '}${S.mistakeNoun || 'codes'}</span></div><div><b>${st.hn}</b><span>hints</span></div></div><div class="fa">${btn('doReset', 'Play again', 'go')}<a class="btn alt" style="display:inline-grid;place-items:center;text-decoration:none" href="${S.home || '../../'}">All stories</a></div></div><div class="bk"></div></div>`;
   }
+  /* a room's chapter card, shown once, the first time the player arrives in it */
+  const chapterDue = () => st.on && !st.done && S.scenes[st.sc].chapter && !(st.ch || {})[st.sc];
+  function chapterHTML() {
+    const c = S.scenes[st.sc].chapter, n = SK.indexOf(st.sc) + 1;
+    return `<div class="fl chap"><div class="fr">${c.art ? `<div class="art big">${svg(c.art(st))}</div>` : ''}<p class="kick">${c.kicker || 'Chapter ' + n}</p><h2 id="ftitle" style="font-size:clamp(26px,5.6vw,36px)">${c.title || S.scenes[st.sc].name}</h2><p class="fd" style="margin-top:10px">${c.text}</p><div class="fa">${btn('chapter', c.button || 'Go on', 'go')}</div></div><div class="bk"></div></div>`;
+  }
   function resetHTML() {
     return `<div class="fl"><div class="fr"><h2 id="ftitle">Start over?</h2><p class="fd" style="margin-top:10px">The deck is gathered up and shuffled back. Your time, mistakes and hints reset to zero.</p><div class="fa">${btn('doReset', 'Start over', 'go')}${btn('close', 'Keep playing', 'alt')}</div></div><div class="bk"></div></div>`;
   }
   function renderOv() {
     const ov = $('#ov'), fc = $('#fc');
     let h = '';
-    if (!st.on) h = introHTML(); else if (st.done) h = endHTML(); else if (ui.focus === 'reset') h = resetHTML(); else if (ui.focus === 'align') h = alignHTML(); else if (ui.focus === 'use') h = useHTML(); else if (ui.focus) h = focusHTML(ui.focus);
+    if (!st.on) h = introHTML(); else if (st.done) h = endHTML(); else if (chapterDue()) h = chapterHTML(); else if (ui.focus === 'reset') h = resetHTML(); else if (ui.focus === 'align') h = alignHTML(); else if (ui.focus === 'use') h = useHTML(); else if (ui.focus) h = focusHTML(ui.focus);
     ui.shake = false;
     if (!h) { ov.hidden = true; fc.innerHTML = ''; return; }
     const was = ov.hidden; ov.hidden = false; fc.innerHTML = h; fc.setAttribute('aria-labelledby', 'ftitle');
@@ -422,6 +429,7 @@ function run(S) {
     switch (a) {
       case 'begin': sfx('flip'); st.on = true; t0 = performance.now(); if (S.start.say) say(S.start.say); render(); break;
       case 'close': close(); break;
+      case 'chapter': sfx('flip'); (st.ch || (st.ch = {}))[st.sc] = 1; ui.focus = null; render(); break;
       case 'mute': setMute(!muted); if (!muted) sfx('click'); ambSync(); break;
       case 'amb': setAmb(!ambOn); sfx('click'); ambSync(); break;
       case 'sc': if (!isOpen(d.s)) return; st.sc = d.s; render(); break;
@@ -497,6 +505,7 @@ function run(S) {
   });
   addEventListener('keydown', e => {
     if (e.key === 'Escape' && ui.al && ui.al.done) return;
+    if (e.key === 'Escape' && chapterDue()) return act('chapter', {});
     if (e.key === 'Escape') { if (ui.sel) { ui.sel = null; render(); } else if (ui.focus) close(); return; }
     if (ui.focus === 'align' && ui.al && !ui.al.done) {
       const mv = { ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, -2], ArrowDown: [0, 2] }[e.key];

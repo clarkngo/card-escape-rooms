@@ -26,6 +26,8 @@ Stories so far:
 - **The Patient Mind** (15–25 min). AI: outwit the institute's polite research AI the night before the vote on switching it off.
 - **Storm Season** (15–25 min). Dinosaur park: a storm kills the power on an island of cloned dinosaurs, and the raptors are loose.
 - **Before the Sky Fell** (15–25 min). Time travel: stranded among real Hell Creek dinosaurs 66 million years ago, with a gate home that opens at dusk.
+- **The Ninth Floor** (45–60 min, long). Cyberpunk and AI: five floors of a sealed tower, and a security AI that patches every trick you use.
+- **The Long Night at Harrowgate** (45–60 min, long). Gothic: the same great hall in five different years, where what you change in one year changes the next.
 - **The Locked Study** (5 min). A short example that uses every building block. It's the starting point for writing a new story.
 
 No build step and no dependencies. It's plain HTML, CSS and JavaScript served as static files.
@@ -68,6 +70,7 @@ Then open http://localhost:8000.
 | `title`, `tagline`, `logo` | Header text, plus an optional inline SVG logo. |
 | `start` | `{ scene, dealt: [card ids on the table at start], hand: [], say: 'first message' }` |
 | `scenes` | Rooms, shown as tabs: `{ key: { name, cards: [ids], desc, open: s => bool } }`. A room without `open` is always available. |
+| `scenes[k].chapter` | Optional chapter card shown once, the first time the player arrives in that room: `{ kicker, title, text, art, button }`. `kicker` defaults to “Chapter N”. Good for long stories. |
 | `cards` | `{ id: { k, t, art, d, chip } }`, plus the optional `back`, `turn` and `overlay` fields under *Handling cards* below. `k` is `'loc'` (a place on the table), `'item'` or `'clue'` (both go to your hand). `t` is the title. `art(s)` returns SVG drawn in a 160×110 box. `d` is the description, as text or as `s => text`. `chip(s)` returns an optional badge such as `['', 'Locked']` or `['ok', 'Open']`. |
 | `panels` | What a card offers when you open it: `{ id: s => panel or false }`. The panel types are listed below. |
 | `uses` | Card combinations: `{ 'A>B': game => {...} }` runs when you drag card A onto card B, or pick B from card A's "Use on a card…" list. Anything not listed says "Nothing happens", and after three of those in a row the game suggests a hint. |
@@ -92,6 +95,8 @@ Panel types:
 ```
 
 A `sequence` panel shows buttons to press in order. A full wrong order counts as one mistake and resets.
+
+A `code` panel's wheels are remembered per card. If one card has two different code locks (say, a padlock in one room and a dial in another), give each a name with `lock: 'padlock'` so they keep separate wheels.
 
 Pipe tile masks use these bits: 1 is north, 2 east, 4 south, 8 west. The grid can be any square size.
 

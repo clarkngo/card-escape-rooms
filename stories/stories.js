@@ -185,6 +185,24 @@ window.STORIES = [
     cover: '<svg viewBox="0 0 160 110" aria-hidden="true"><rect width="160" height="110" fill="#f0b878"/><path d="M0 60c30-8 50 0 80-6s60-4 80 2v54H0z" fill="#4a7a3a"/><path d="M0 74c40-6 80 4 160-4v40H0z" fill="#2e5426"/><circle cx="120" cy="30" r="14" fill="#fff0c0"/><circle cx="36" cy="18" r="2" fill="#fff"/><path d="M36 18l-10 6" stroke="#fff" stroke-width="1" opacity=".6"/><g transform="translate(60 66) scale(0.8)"><ellipse rx="26" ry="13" fill="#7a8a5a"/><path d="M20 -8c8-12 20-10 22 0l-4 10H22z" fill="#9aa06a"/><path d="M36 -4l12-8M34 -8l10-10" stroke="#efe4c8" stroke-width="2.4"/><path d="M-14 10v10M0 12v8M14 10v10" stroke="#7a8a5a" stroke-width="5"/></g><path d="M120 60c0-14 10-22 20-20l6 8-4 4-6-2-2 12c-2 8-8 10-14 8z" fill="#5a4a3a"/></svg>'
   },
   {
+    id: 'ninth-floor',
+    path: 'stories/ninth-floor/',
+    title: 'The Ninth Floor',
+    blurb: 'A long story. A security AI has sealed the tower and decided you are the incident. Climb five floors to the roof, while it patches every trick you use.',
+    length: '45–60 min',
+    cards: 30,
+    cover: '<svg viewBox="0 0 160 110" aria-hidden="true"><rect width="160" height="110" fill="#14081e"/><rect x="0" y="50" width="6" height="60" fill="#1e1430"/><rect x="29" y="63" width="7" height="47" fill="#1e1430"/><rect x="58" y="76" width="8" height="34" fill="#1e1430"/><rect x="87" y="89" width="9" height="21" fill="#1e1430"/><rect x="116" y="62" width="10" height="48" fill="#1e1430"/><rect x="145" y="75" width="6" height="35" fill="#1e1430"/><rect x="24" y="88" width="7" height="22" fill="#1e1430"/><rect x="53" y="61" width="8" height="49" fill="#1e1430"/><rect x="82" y="74" width="9" height="36" fill="#1e1430"/><rect x="111" y="87" width="10" height="23" fill="#1e1430"/><rect x="140" y="60" width="6" height="50" fill="#1e1430"/><rect x="19" y="73" width="7" height="37" fill="#1e1430"/><rect x="48" y="86" width="8" height="24" fill="#1e1430"/><rect x="77" y="59" width="9" height="51" fill="#1e1430"/><rect x="106" y="72" width="10" height="38" fill="#1e1430"/><rect x="135" y="85" width="6" height="25" fill="#1e1430"/><rect x="14" y="58" width="7" height="52" fill="#1e1430"/><rect x="43" y="71" width="8" height="39" fill="#1e1430"/><rect x="64" y="8" width="32" height="102" fill="#2a2d3e"/><rect x="68" y="14" width="24" height="5" fill="#ff2e88"/><rect x="68" y="24" width="24" height="5" fill="#3a3e52"/><rect x="68" y="34" width="24" height="5" fill="#3a3e52"/><rect x="68" y="44" width="24" height="5" fill="#3a3e52"/><rect x="68" y="54" width="24" height="5" fill="#3a3e52"/><rect x="68" y="64" width="24" height="5" fill="#3a3e52"/><rect x="68" y="74" width="24" height="5" fill="#3a3e52"/><rect x="68" y="84" width="24" height="5" fill="#3a3e52"/><rect x="68" y="94" width="24" height="5" fill="#3a3e52"/><circle cx="80" cy="16" r="4" fill="#14141e" stroke="#545a76" stroke-width="0.8"/><circle cx="80" cy="16" r="2.2" fill="#ff3b3b"/><circle cx="80" cy="16" r="0.8" fill="#ffd0d0"/><circle cx="80" cy="16" r="7.2" fill="#ff3b3b" opacity=".12"/></svg>'
+  },
+  {
+    id: 'harrowgate',
+    path: 'stories/harrowgate/',
+    title: 'The Long Night at Harrowgate',
+    blurb: 'A long story. A cursed manor where midnight comes five times, from 1790 to now. What you change in one year changes the next.',
+    length: '45–60 min',
+    cards: 26,
+    cover: '<svg viewBox="0 0 160 110" aria-hidden="true"><rect width="160" height="110" fill="#14101e"/><circle cx="124" cy="22" r="12" fill="#e8e0c8" opacity=".8"/><path d="M20 110V54l30-24 30 24h20V40l14-10 14 10v70z" fill="#0a0810"/><rect x="30" y="60" width="5" height="8" fill="#1e1a2a"/><rect x="42" y="74" width="5" height="8" fill="#1e1a2a"/><rect x="54" y="60" width="5" height="8" fill="#ffcf6a"/><rect x="66" y="74" width="5" height="8" fill="#1e1a2a"/><rect x="78" y="60" width="5" height="8" fill="#1e1a2a"/><rect x="90" y="74" width="5" height="8" fill="#1e1a2a"/><circle cx="114" cy="50" r="5" fill="#efe4cc" opacity=".7"/><path d="M114 50v-3M114 50h2" stroke="#2a1e18" stroke-width=".8"/></svg>'
+  },
+  {
     id: 'locked-study',
     path: 'stories/locked-study/',
     title: 'The Locked Study',
