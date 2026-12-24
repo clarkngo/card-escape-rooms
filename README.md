@@ -21,6 +21,9 @@ Stories so far:
 - **Shelter Nine** (15–20 min). Retro-futurist survival: the air is failing in a shelter sealed two hundred years ago.
 - **The Drowned Choir** (15–25 min). Cult horror in a 1920s harbour town: a chapel, a choir in red, and something rising at high water.
 - **The House of Eternity** (15–25 min). Ancient Egypt: escape a forgotten king's pyramid using real hieroglyphs, canopic jars and the weighing of the heart.
+- **Cold Orbit** (15–25 min). Sci-fi: a holed research station falling out of orbit, and one escape pod left.
+- **Carrow Deep** (15–25 min). Creature horror: a silent mining colony, a motion tracker, and things that hunt by heat.
+- **The Patient Mind** (15–25 min). AI: outwit the institute's polite research AI the night before the vote on switching it off.
 - **The Locked Study** (5 min). A short example that uses every building block. It's the starting point for writing a new story.
 
 No build step and no dependencies. It's plain HTML, CSS and JavaScript served as static files.
