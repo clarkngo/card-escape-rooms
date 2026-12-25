@@ -87,7 +87,7 @@ CardEscape.run({
   tagline: 'A long escape room played with cards',
   logo: '<svg viewBox="0 0 64 56" aria-hidden="true"><rect x="22" y="2" width="20" height="52" rx="2" fill="#4a2e1e" stroke="#d8a84a"/><circle cx="32" cy="14" r="7" fill="#efe4cc"/><path d="M32 14l-1-5M32 14l-.6-6" stroke="#2a1e18" stroke-width="1.2"/></svg>',
   mistakeWord: 'chills',
-  mistakeNoun: 'chills',
+  mistakeNoun: 'felt',
   ratingName: 'candles',
   par: { mistakes: 4, hints: 6, minutes: 50 },
   noEffect: (a, b) => `You try the ${a.t.toLowerCase()} on the ${b.t.toLowerCase()}. The clock ticks on, patient as ever.`,

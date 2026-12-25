@@ -77,7 +77,7 @@ CardEscape.run({
   tagline: 'A long escape room played with cards',
   logo: '<svg viewBox="0 0 64 56" aria-hidden="true"><rect x="22" y="2" width="20" height="52" fill="#2a2d3e"/><rect x="25" y="6" width="14" height="4" fill="#ff2e88"/><circle cx="32" cy="30" r="6" fill="#ff3b3b"/></svg>',
   mistakeWord: 'alerts',
-  mistakeNoun: 'alerts',
+  mistakeNoun: 'raised',
   ratingName: 'neon stars',
   par: { mistakes: 4, hints: 6, minutes: 55 },
   noEffect: (a, b) => `You try the ${a.t.toLowerCase()} on the ${b.t.toLowerCase()}. Somewhere, WARDEN logs it.`,
