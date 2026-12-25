@@ -28,6 +28,7 @@ Stories so far:
 - **Before the Sky Fell** (15–25 min). Time travel: stranded among real Hell Creek dinosaurs 66 million years ago, with a gate home that opens at dusk.
 - **The Ninth Floor** (45–60 min, long). Cyberpunk and AI: five floors of a sealed tower, and a security AI that patches every trick you use.
 - **The Long Night at Harrowgate** (45–60 min, long). Gothic: the same great hall in five different years, where what you change in one year changes the next.
+- **Mandatory Fun** (20–30 min). Office comedy: a temp, a documentary crew, and a branch manager’s home-made team-building escape room.
 - **The Locked Study** (5 min). A short example that uses every building block. It's the starting point for writing a new story.
 
 No build step and no dependencies. It's plain HTML, CSS and JavaScript served as static files.
