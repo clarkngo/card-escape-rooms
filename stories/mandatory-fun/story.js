@@ -163,7 +163,7 @@ CardEscape.run({
   tagline: 'An office comedy escape room played with cards',
   logo: '<svg viewBox="0 0 64 56" aria-hidden="true"><g transform="rotate(-6 32 26)"><rect x="12" y="6" width="40" height="40" fill="#f5d04a"/><text x="32" y="31" font-size="14" text-anchor="middle" font-family="Courier Prime, monospace" font-weight="700" fill="#1e2430">FUN</text></g></svg>',
   mistakeWord: 'cringes',
-  mistakeNoun: 'cringes',
+  mistakeNoun: 'caught on camera',
   ratingName: 'gold stars',
   kinds: { crew: 'Crew' },
   par: { mistakes: 3, hints: 4, minutes: 25 },

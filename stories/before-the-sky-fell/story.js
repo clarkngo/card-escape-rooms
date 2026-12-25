@@ -54,7 +54,7 @@ CardEscape.run({
   tagline: 'An escape room played with cards',
   logo: '<svg viewBox="0 0 64 56" aria-hidden="true"><path d="M20 46l-8-14M20 46V30M20 46l8-14" stroke="#c0704a" stroke-width="5" stroke-linecap="round"/><circle cx="48" cy="14" r="4" fill="#fff0c0"/><path d="M48 14l-12 6" stroke="#fff0c0" stroke-width="2"/></svg>',
   mistakeWord: 'roars',
-  mistakeNoun: 'roars',
+  mistakeNoun: 'provoked',
   ratingName: 'fossils',
   par: { mistakes: 2, hints: 3, minutes: 20 },
   noEffect: (a, b) => `You try the ${a.t.toLowerCase()} on the ${b.t.toLowerCase()}. A dragonfly the size of your hand watches, unimpressed.`,

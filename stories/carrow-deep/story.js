@@ -48,7 +48,7 @@ CardEscape.run({
   tagline: 'An escape room played with cards',
   logo: '<svg viewBox="0 0 64 56" aria-hidden="true"><circle cx="32" cy="28" r="22" fill="#08200f" stroke="#7cff9a" stroke-width="2"/><circle cx="32" cy="28" r="12" fill="none" stroke="#7cff9a" stroke-width="1"/><circle cx="40" cy="18" r="3" fill="#7cff9a"/><circle cx="22" cy="34" r="3" fill="#7cff9a"/></svg>',
   mistakeWord: 'close calls',
-  mistakeNoun: 'close calls',
+  mistakeNoun: 'logged',
   ratingName: 'dog tags',
   par: { mistakes: 2, hints: 3, minutes: 20 },
   noEffect: (a, b) => `You try the ${a.t.toLowerCase()} on the ${b.t.toLowerCase()}. Nothing. Somewhere in the vents, something shifts its weight.`,
