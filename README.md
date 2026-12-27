@@ -31,6 +31,10 @@ Stories so far:
 - **Mandatory Fun** (20–30 min). Office comedy: a temp, a documentary crew, and a branch manager’s home-made team-building escape room.
 - **The Marigold Job** (20–30 min). Casino heist, 1967: the inside man in a waiter’s jacket, a crew of four, and the owner’s deposit box.
 - **The Glass Swan** (20–30 min). A museum heist in reverse: break in at night, with the museum cat, to put a stolen sculpture back.
+- **The Lady of Vrana** (20–30 min). Winter horror: a snowbound village, grey shapes on the castle road, and a very tall countess who cannot bear the cold. Find your sister.
+- **The Last Whelp** (20–30 min). Dragon-blood fantasy: three blood-stones turn you into three different dragons, each good for one kind of trouble.
+- **Reactor Eight** (20–30 min). Eco-sabotage under a city built on plates: a two-slot cuff for orbs, a security robot with a cycle to read, and a reactor to shut down without hurting anyone.
+- **The Wyvern of Ashfall Ridge** (20–30 min). A monster hunt: tracking, gathering, crafting, a cat who cooks, and a fire wyvern to catch alive.
 - **The Locked Study** (5 min). A short example that uses every building block. It's the starting point for writing a new story.
 
 No build step and no dependencies. It's plain HTML, CSS and JavaScript served as static files.
