@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Lantern Deep</title>
+<meta name="description" content="A deep-sea adventure played with cards. Dive a trench with an octopus and find what glows at the bottom.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=Nunito+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../engine/engine.css">
+<style>
+/* The trench: blue to black, a yellow sub, coloured lights. */
+:root{--bg:#06182e;--ink:#e8f4fa;--mut:#9ab8c8;--card:#eef4f6;--cink:#10202e;--acc:#c88a10;--fd:"Chakra Petch",Arial,sans-serif;--fb:"Nunito Sans",Arial,sans-serif}
+body{background:linear-gradient(#1a6a8a 0,#0e3a5a 280px,#06182e 640px,#02060e);font-size:18px}
+h1{font-weight:600;letter-spacing:.04em}
+.tabs button[aria-selected=true]{background:#f0b030;color:#10202e;border-color:#f0b030}
+.art,.fl .art{background:#0e3a5a}
+.face.clue .art,.fl.clue .art{background:#f0ead8}
+.no{background:#1a6a8a}
+.chip.ok{background:#c88a10;color:#10202e}
+.face.pal{background:#fde8de}.face.pal .no,.fl.pal .no{background:#e8704a}
+.cb{background:radial-gradient(circle at 50% 45%,#f0b030 0 9px,transparent 10px),linear-gradient(160deg,#0e3a5a,#02060e);border-color:#4ac0ff}
+.pn{background:#dfe8ec}.bk{background:#0e3a5a}
+.dl{background:#0e3a5a}.dl button{background:#1a5a7a}.dl button:hover{background:#2a6a8a}
+.res div{background:#dfe8ec}.toast{background:#eef4f6}
+</style>
+</head>
+<body>
+<noscript>This game needs JavaScript.</noscript>
+<script src="../../engine/engine.js"></script>
+<script src="story.js"></script>
+</body>
+</html>
