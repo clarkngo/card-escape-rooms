@@ -35,6 +35,10 @@ Stories so far:
 - **The Last Whelp** (20–30 min). Dragon-blood fantasy: three blood-stones turn you into three different dragons, each good for one kind of trouble.
 - **Reactor Eight** (20–30 min). Eco-sabotage under a city built on plates: a two-slot cuff for orbs, a security robot with a cycle to read, and a reactor to shut down without hurting anyone.
 - **The Wyvern of Ashfall Ridge** (20–30 min). A monster hunt: tracking, gathering, crafting, a cat who cooks, and a fire wyvern to catch alive.
+- **The Drifting Isles** (20–30 min). Sky-sailing exploration: a balloon skiff, islands that float in cloud, a sail you set by rotating its card, and a chart to lay over a woven wind-map.
+- **First Words** (20–30 min). First contact on a glowing jungle moon: copy a glyph stone, learn enough of a language of light to say hello, and route the dawn up a mountain.
+- **The Lantern Deep** (20–30 min). Deep-sea exploration in a tiny sub: salvage a wreck, befriend an octopus who squeezes where your claw can’t, and dive to a lost station.
+- **Zipp and the Sky Gardens** (20–30 min). A bright little-dragon adventure where your moves (Flame, Charge, Glide) are cards: collect gems, open the gem door, and outwit the Gloom Toad.
 - **The Locked Study** (5 min). A short example that uses every building block. It's the starting point for writing a new story.
 
 No build step and no dependencies. It's plain HTML, CSS and JavaScript served as static files.
