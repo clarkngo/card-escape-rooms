@@ -3,6 +3,7 @@
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{min-height:100%}
+html{touch-action:manipulation}
 body{margin:0;background:radial-gradient(900px 520px at 88% -8%,#4a81903a,transparent 65%),linear-gradient(90deg,var(--line) 2px,transparent 2px) 0 0/140px 180px,linear-gradient(0deg,var(--line) 2px,transparent 2px) 0 0/140px 180px,var(--bg);color:var(--ink);font:16px/1.5 var(--fb);overflow-x:clip}
 h1,h2,h3{font-family:var(--fd);font-weight:600;line-height:1.05;margin:0}
 .wrap{max-width:1100px;margin:0 auto;padding:0 max(16px,4vw)}
@@ -99,10 +100,15 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .bk li{margin-bottom:8px}
 .bk .btn{background:var(--ink);color:var(--cink)}.bk .btn.alt{background:transparent;color:var(--ink)}
 .dials{display:flex;gap:6px;justify-content:center;margin-bottom:12px}
-.dl{display:grid;grid-template-rows:44px 52px 44px;width:50px;border-radius:12px;background:#1a2b27;overflow:hidden}
-.dl button{border:0;background:#26433c;color:#e8f2ea;cursor:pointer;display:grid;place-items:center}
+.dl{display:grid;grid-template-rows:40px 84px 40px;width:54px;border-radius:12px;background:#1a2b27;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.dl button{border:0;background:#26433c;color:#e8f2ea;cursor:pointer;display:grid;place-items:center;touch-action:manipulation}
 .dl button:hover{background:#31564d}
-.dl span{display:grid;place-items:center;font:600 28px/1 var(--fd);color:var(--brass)}
+.drum{position:relative;overflow:hidden;cursor:ns-resize;touch-action:none;outline-offset:-3px}
+.drum::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#000a,transparent 36%,transparent 64%,#000a)}
+.drum:focus-visible{outline:3px solid var(--acc)}
+.dw{display:grid;grid-template-rows:22px 40px 22px;place-items:center;height:100%;align-content:center}
+.dw i{font:600 17px/1 var(--fd);font-style:normal;color:var(--brass);opacity:.45}
+.dw span{font:600 28px/1 var(--fd);color:var(--brass)}
 .pipes{position:relative;display:grid;grid-template-columns:repeat(3,72px);gap:4px;padding:8px;border-radius:12px;background:#1a2b27;width:max-content;margin:6px auto 18px}
 .tile{width:72px;height:72px;padding:0;border:0;border-radius:6px;background:#26433c;cursor:pointer}
 .tile:disabled{cursor:default}

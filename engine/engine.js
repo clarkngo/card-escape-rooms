@@ -245,8 +245,21 @@ function run(S) {
   /* a code panel's wheels; give the panel a `lock` name when one card has more than one code lock */
   const lock = (id, p) => { const k = p.lock ? id + ':' + p.lock : id; return st.lk[k] || (st.lk[k] = Array(String(p.answer).length).fill(0)); };
   const chars = p => p.chars === 'letters' ? v => String.fromCharCode(65 + v) : v => String(v);
-  function dials(vals, ch, label) {
-    return `<div class="dials">${vals.map((v, i) => `<div class="dl"><button data-act="dial" data-i="${i}" data-d="1" aria-label="${label} ${i + 1} up">${chev(1)}</button><span aria-live="polite">${ch(v)}</span><button data-act="dial" data-i="${i}" data-d="-1" aria-label="${label} ${i + 1} down">${chev(0)}</button></div>`).join('')}</div>`;
+  /* each wheel is a drum: drag or swipe it up and down, scroll it, use the arrow keys, or tap the buttons */
+  const drum = (v, m, ch) => `<i>${ch((v + m - 1) % m)}</i><span aria-live="polite">${ch(v)}</span><i>${ch((v + 1) % m)}</i>`;
+  function dials(vals, ch, label, m) {
+    return `<div class="dials">${vals.map((v, i) => `<div class="dl"><button data-act="dial" data-i="${i}" data-d="1" aria-label="${label} ${i + 1} up">${chev(1)}</button><div class="drum" data-i="${i}" tabindex="0" role="spinbutton" aria-label="${label} ${i + 1}" aria-valuenow="${v}" aria-valuetext="${ch(v)}"><div class="dw">${drum(v, m, ch)}</div></div><button data-act="dial" data-i="${i}" data-d="-1" aria-label="${label} ${i + 1} down">${chev(0)}</button></div>`).join('')}</div>`;
+  }
+  /* turn wheel i by dir, and redraw just that wheel so a drag in progress is not interrupted */
+  function dialStep(i, dir, still) {
+    const p = ui.focus && ui.focus !== 'reset' ? spec(ui.focus) : null; if (!p || p.type !== 'code') return;
+    const L = lock(ui.focus, p), m = p.chars === 'letters' ? 26 : 10, ch = chars(p);
+    if (!(i in L)) return;
+    L[i] = (L[i] + dir + m) % m; sfx('click'); save();
+    const d = document.querySelector(`.drum[data-i="${i}"]`); if (!d) return;
+    const w = d.querySelector('.dw'); w.innerHTML = drum(L[i], m, ch);
+    d.setAttribute('aria-valuenow', L[i]); d.setAttribute('aria-valuetext', ch(L[i]));
+    if (!still && !RM && w.animate) w.animate([{ transform: `translateY(${dir * 14}px)` }, { transform: 'none' }], { duration: 130, easing: 'ease-out' });
   }
   const opt = o => typeof o === 'string' ? { id: o, label: o } : o;
   const N = p => Math.round(Math.sqrt(p.base.length));
@@ -288,7 +301,7 @@ function run(S) {
     const p = spec(id); if (!p) return '';
     const pr = p.prompt ? `<p>${p.prompt}</p>` : '';
     if (p.type === 'button' || p.type === 'goto') return pr + btn('panel', p.label, 'go');
-    if (p.type === 'code') return pr + dials(lock(id, p), chars(p), p.chars === 'letters' ? 'Letter' : 'Digit') + btn('try', p.tryLabel || 'Try it', 'go');
+    if (p.type === 'code') return pr + dials(lock(id, p), chars(p), p.chars === 'letters' ? 'Letter' : 'Digit', p.chars === 'letters' ? 26 : 10) + btn('try', p.tryLabel || 'Try it', 'go');
     if (p.type === 'pipes') return pipesHTML(id, p);
     if (p.type === 'sequence') {
       const done = st.sq[id] || [];
@@ -444,11 +457,7 @@ function run(S) {
         ui.focus = null;
         if (p.type === 'goto') st.sc = p.scene; else p.run(api);
         render(); break;
-      case 'dial': {
-        if (!p) return; sfx('click');
-        const L = lock(ui.focus, p), m = p.chars === 'letters' ? 26 : 10;
-        L[i] = (L[i] + dir + m) % m; renderOv(); save(); break;
-      }
+      case 'dial': dialStep(i, dir); break;
       case 'try': {
         if (!p) return;
         const v = lock(ui.focus, p).map(chars(p)).join('');
@@ -507,6 +516,8 @@ function run(S) {
     if (e.key === 'Escape' && ui.al && ui.al.done) return;
     if (e.key === 'Escape' && chapterDue()) return act('chapter', {});
     if (e.key === 'Escape') { if (ui.sel) { ui.sel = null; render(); } else if (ui.focus) close(); return; }
+    const dr = e.target.closest && e.target.closest('.drum');
+    if (dr && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); dialStep(+dr.dataset.i, e.key === 'ArrowUp' ? 1 : -1); return; }
     if (ui.focus === 'align' && ui.al && !ui.al.done) {
       const mv = { ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, -2], ArrowDown: [0, 2] }[e.key];
       if (mv) { e.preventDefault(); ui.al.x += mv[0]; ui.al.y += mv[1]; alPlace(); return; }
@@ -515,6 +526,26 @@ function run(S) {
     const c = e.target.classList && e.target.classList.contains('card') ? e.target : null;
     if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); const id = +c.dataset.id; if (ui.sel && ui.sel !== id) use(ui.sel, id); else if (ui.sel === id) { ui.sel = null; render(); } else open(id); }
   });
+  /* rolling a wheel: every STEP pixels of drag turns it one place; dragging up brings up the next value */
+  const STEP = 22; let roll = null, wheelAcc = 0;
+  document.addEventListener('pointerdown', e => {
+    const d = e.target.closest && e.target.closest('.drum'); if (!d || e.button > 0) return;
+    e.preventDefault(); d.focus({ preventScroll: true }); try { d.setPointerCapture(e.pointerId); } catch (x) {}
+    roll = { i: +d.dataset.i, y: e.clientY, el: d };
+  });
+  addEventListener('pointermove', e => {
+    if (!roll) return; e.preventDefault();
+    let dy = roll.y - e.clientY;
+    while (Math.abs(dy) >= STEP) { const s = Math.sign(dy); dialStep(roll.i, s, true); roll.y -= s * STEP; dy -= s * STEP; }
+    const w = document.querySelector(`.drum[data-i="${roll.i}"] .dw`); if (w) w.style.transform = `translateY(${-dy * .6}px)`;
+  }, { passive: false });
+  const endRoll = () => { if (!roll) return; const w = document.querySelector(`.drum[data-i="${roll.i}"] .dw`); if (w) w.style.transform = ''; roll = null; };
+  addEventListener('pointerup', endRoll); addEventListener('pointercancel', endRoll);
+  document.addEventListener('wheel', e => {
+    const d = e.target.closest && e.target.closest('.drum'); if (!d) return;
+    e.preventDefault(); wheelAcc += e.deltaMode ? e.deltaY * 30 : e.deltaY;
+    while (Math.abs(wheelAcc) >= 40) { const s = Math.sign(wheelAcc); dialStep(+d.dataset.i, s); wheelAcc -= s * 40; }
+  }, { passive: false });
   let drag = null;
   $('#hand').addEventListener('pointerdown', e => { const c = e.target.closest('.card'); if (!c || e.button > 0) return; drag = { id: +c.dataset.id, x: e.clientX, y: e.clientY, el: c, g: null, ov: null }; });
   document.addEventListener('pointerdown', e => {
