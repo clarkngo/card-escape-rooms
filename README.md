@@ -91,6 +91,7 @@ Then open http://localhost:8000.
 | `end` | `{ no, title, art, text }`. The final card. `no` is its card number. |
 | `par` | Rating thresholds: `{ mistakes: 2, hints: 3, minutes: 25 }`. Going over any one of them costs a star. |
 | `mistakeWord`, `mistakeNoun`, `ratingName`, `ratingIcon` | Optional flavour for labels and the end-screen rating. |
+| `saveVersion` | Optional, default 1. Raise it when you change a story's puzzles, so old saves start fresh. |
 | `ambience` | Optional background sound: a function of the state returning layers. See [Background sound](#background-sound-ambience). |
 
 Panel types:
@@ -215,6 +216,23 @@ Thirty-odd stories in, the same few puzzles had started to repeat: most stories 
 | `search` | Tap the right spot in a card's picture. | The Locked Study (demo); next batch |
 | `reveal` | Shine a light across a card to see hidden ink. | The Locked Study (demo); next batch |
 | `arrange` | Put strips of a torn picture back in order. | The Locked Study (demo); next batch |
+
+### Reworking older stories
+
+The stories written before these rules break them, so we rework them a few at a time. Each rework swaps a repeated puzzle for a newer type, keeping the story and its clues. The first eight are done:
+
+| Story | Was | Now |
+|---|---|---|
+| Black Ice | pipe grid for the camera feed | `arrange`: unscramble the loop footage |
+| Carrow Deep | pipe grid for the coolant | `reveal` + `search`: sweep the heat tracker over the wall, then open the cold line's valve |
+| The Drowned Choir | pipe grid for the sluice | `search`: trace which channel floods the crypt |
+| Storm Season | the fifth raptor just stood in the open | `search`: find the fifth raptor's eye in the ferns |
+| Shelter Nine | pipe grid for the air ducts | `search`: find what is jamming the fan |
+| The Patient Mind | a second code lock, and a pipe grid | `search`: pick Raman's pattern from the printer's library; `arrange`: put the control boards back in their slots |
+| Cold Orbit | pipe grid for the power | `search`: find all three tripped breakers |
+| The Glass Sea | pipe grid for the condenser | `arrange`: put the cracked mural back in line |
+
+When a rework changes a story's puzzles, raise its `saveVersion` (it starts at 1). Players with a save from the old version then start the story fresh, instead of loading flags the new puzzles don't understand.
 
 `node tools/variety.js` prints how many stories use each type today.
 

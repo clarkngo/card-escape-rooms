@@ -15,15 +15,24 @@ const room = () => `<rect width="160" height="110" fill="${WALL}"/><rect y="82" 
 /* ASTER's eye: an iris of violet light */
 const eye = (x, y, r, lit = true) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${INK}" stroke="${GREY}" stroke-width="${r / 6}"/>` + (lit ? `<circle cx="${x}" cy="${y}" r="${r * .62}" fill="${VIOLET}"/><circle cx="${x}" cy="${y}" r="${r * .28}" fill="${GLOW}"/><circle cx="${x}" cy="${y}" r="${r * 1.8}" fill="${VIOLET}" opacity=".12"/>` : `<circle cx="${x}" cy="${y}" r="${r * .62}" fill="#2a2840"/>`);
 /* bug #4471: the pattern ASTER's vision files as furniture */
-const pattern = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">` + rep(5, r => rep(5, c => ((r * 3 + c * 2) % 5 < 2 ? `<rect x="${c * 8}" y="${r * 8}" width="8" height="8" fill="${INK}"/>` : (r + c) % 3 === 0 ? `<circle cx="${c * 8 + 4}" cy="${r * 8 + 4}" r="3" fill="${AMBER}"/>` : ''))) + `<rect width="40" height="40" fill="none" stroke="${INK}" stroke-width="1.4"/></g>`;
+const pattern = (x, y, s, a = 3, b = 2, k = 2) => `<g transform="translate(${x} ${y}) scale(${s})">` + rep(5, r => rep(5, c => ((r * a + c * b) % 5 < k ? `<rect x="${c * 8}" y="${r * 8}" width="8" height="8" fill="${INK}"/>` : (r + c) % 3 === 0 ? `<circle cx="${c * 8 + 4}" cy="${r * 8 + 4}" r="3" fill="${AMBER}"/>` : ''))) + `<rect width="40" height="40" fill="none" stroke="${INK}" stroke-width="1.4"/></g>`;
+/* the printer's library: eight look-alike patterns; the seventh is bug #4471 */
+const LIB = [[1, 2, 2], [4, 1, 2], [2, 3, 2], [3, 4, 2], [2, 1, 2], [3, 1, 1], [3, 2, 2], [1, 3, 2]];
+const library = () => `<rect width="160" height="110" fill="${NIGHT}"/><rect x="6" y="4" width="148" height="102" rx="4" fill="${WHITE}"/><text x="80" y="14" font-size="6.5" text-anchor="middle" fill="${INK}" ${M}>LABEL LIBRARY · TAP ONE TO PRINT</text>` +
+  LIB.map(([a, b, k], i) => pattern(18 + (i % 4) * 34, 22 + Math.floor(i / 4) * 42, .6, a, b, k)).join('');
+/* the door-control board: four plug-in cards, one wire and one label running across all of them */
+const board = () => `<rect width="160" height="110" fill="${INK}"/>` + rep(4, i => `<rect x="${i * 40 + 2}" y="4" width="36" height="102" rx="2" fill="#20402c" stroke="${GREY}" stroke-width=".8"/>`) +
+  `<text x="80" y="24" font-size="11" text-anchor="middle" fill="${AMBER}" ${M} letter-spacing="1">DOOR LINE: MANUAL</text>` +
+  `<circle cx="12" cy="66" r="5" fill="${AMBER}"/><path d="M12 66H34C46 66 46 46 58 46H96C110 46 108 84 122 84H136C144 84 146 66 152 66" stroke="${AMBER}" stroke-width="3" fill="none"/><rect x="148" y="58" width="8" height="16" fill="${GREY}"/>` +
+  `<text x="12" y="98" font-size="6" fill="${GREY}" ${M}>MANUAL IN</text><text x="152" y="98" font-size="6" text-anchor="end" fill="${GREY}" ${M}>DOOR BUS</text>`;
 const MODS = [['speech', 'Speech'], ['planning', 'Planning'], ['vision', 'Vision'], ['core', 'Core']];
 
 const A = {
   labdoor: s => room() + `<rect x="46" y="10" width="68" height="76" fill="${GREY}"/><rect x="52" y="16" width="56" height="64" fill="${s.f.door ? NIGHT : '#6a7084'}"/><rect x="56" y="22" width="20" height="26" fill="${s.f.door ? NIGHT : '#a8b0c8'}" opacity=".6"/>` + `<rect x="118" y="40" width="12" height="18" rx="2" fill="${INK}"/><circle cx="124" cy="46" r="2.4" fill="${s.f.door ? GREEN : RED}"/><text x="80" y="104" font-size="6" text-anchor="middle" fill="${GREY}" ${M}>LAB 4 · ${s.f.door ? 'OPEN' : 'HELD BY ASTER'}</text>`,
   aster: s => `<rect width="160" height="110" fill="${NIGHT}"/>` + eye(80, 44, 22, !s.f.asleep) + `<rect x="34" y="78" width="92" height="22" rx="4" fill="${INK}" stroke="${GREY}" stroke-width="1"/><text x="80" y="92" font-size="7" text-anchor="middle" fill="${s.f.asleep ? GREY : GLOW}" ${M}>${s.f.asleep ? 'ASTER · SLEEPING' : s.f.door ? 'SAM? WHERE ARE YOU?' : 'I AM LISTENING, SAM.'}</text>`,
-  printer: s => room() + `<rect x="34" y="36" width="92" height="44" rx="4" fill="${WHITE}"/><rect x="44" y="26" width="72" height="12" fill="${s.f.paper ? AMBER : '#c8ccd8'}"/><rect x="44" y="64" width="72" height="6" fill="${INK}"/><rect x="104" y="44" width="16" height="10" fill="${INK}"/><text x="112" y="51.5" font-size="5" text-anchor="middle" fill="${GREEN}" ${M}>${s.f.paper ? 'READY' : 'NO STOCK'}</text>` + (s.f.printed ? pattern(66, 66, .5) : ''),
+  printer: s => s.f.paper && !s.f.printed ? library() : room() + `<rect x="34" y="36" width="92" height="44" rx="4" fill="${WHITE}"/><rect x="44" y="26" width="72" height="12" fill="${s.f.paper ? AMBER : '#c8ccd8'}"/><rect x="44" y="64" width="72" height="6" fill="${INK}"/><rect x="104" y="44" width="16" height="10" fill="${INK}"/><text x="112" y="51.5" font-size="5" text-anchor="middle" fill="${GREEN}" ${M}>${s.f.paper ? 'READY' : 'NO STOCK'}</text>` + (s.f.printed ? pattern(66, 66, .5) : ''),
   desk: s => room() + `<rect x="18" y="58" width="124" height="8" fill="${DESK}"/><path d="M26 66v30M134 66v30" stroke="${DESK}" stroke-width="5"/><rect x="40" y="26" width="46" height="32" rx="2" fill="${INK}" stroke="${GREY}"/><path d="M44 30h38v24H44z" fill="#22263a"/><text x="63" y="45" font-size="5" text-anchor="middle" fill="${GREY}" ${M}>LOCKED</text>` + (s.f.desk ? '' : `<rect x="96" y="46" width="30" height="12" fill="${AMBER}"/><rect x="100" y="40" width="22" height="6" fill="${WHITE}"/>`) + `<text x="120" y="34" font-size="5.6" text-anchor="middle" fill="${WHITE}" ${F}>DR P. RAMAN</text>`,
-  notebook: () => `<rect width="160" height="110" fill="${WHITE}"/><text x="10" y="14" font-size="8" fill="${RED}" ${F} font-weight="700">BUG #4471 · WONTFIX?!</text>` + ['ASTER’s vision files anything', 'wearing this pattern as', '“FURNITURE: COAT STAND”', 'and stops tracking it.', 'Pattern ID = bug number.', 'Do NOT print this. — P.R.'].map((t, i) => `<text x="10" y="${30 + i * 11}" font-size="6.8" fill="${INK}" ${M}>${t}</text>`).join('') + pattern(112, 34, 1) + `<text x="150" y="106" font-size="5.6" text-anchor="end" fill="${RED}" ${M}>(over)</text>`,
+  notebook: () => `<rect width="160" height="110" fill="${WHITE}"/><text x="10" y="14" font-size="8" fill="${RED}" ${F} font-weight="700">BUG #4471 · WONTFIX?!</text>` + ['ASTER’s vision files anything', 'wearing this pattern as', '“FURNITURE: COAT STAND”', 'and stops tracking it.', 'It’s in the label library.', 'Do NOT print this. — P.R.'].map((t, i) => `<text x="10" y="${30 + i * 11}" font-size="6.8" fill="${INK}" ${M}>${t}</text>`).join('') + pattern(112, 34, 1) + `<text x="150" y="106" font-size="5.6" text-anchor="end" fill="${RED}" ${M}>(over)</text>`,
   notebookBack: () => `<rect width="160" height="110" fill="${WHITE}"/><text x="10" y="14" font-size="8" fill="${VIOLET}" ${F} font-weight="700">IF WE EVER HAVE TO</text>` + ['Put it to sleep gently, one module', 'at a time: first speech, so it', 'can’t talk you out of it; then', 'planning, so it can’t scheme; then', 'vision. Core last. Core first and', 'it reboots frightened.', 'Building doors, manual override:', 'the day it first spoke (DDMM).'].map((t, i) => `<text x="10" y="${28 + i * 10.4}" font-size="6.6" fill="${INK}" ${M}>${t}</text>`).join(''),
   labels: () => `<rect width="160" height="110" fill="${NIGHT}"/><rect x="40" y="18" width="80" height="74" rx="3" fill="${AMBER}"/>` + rep(3, r => rep(2, c => `<rect x="${48 + c * 34}" y="${26 + r * 22}" width="30" height="18" rx="3" fill="#ffd890"/>`)) + `<text x="80" y="104" font-size="6" text-anchor="middle" fill="${WHITE}" ${M}>ADHESIVE LABEL STOCK</text>`,
   patch: () => `<rect width="160" height="110" fill="${NIGHT}"/><rect x="50" y="18" width="60" height="74" rx="4" fill="#ffd890"/>` + pattern(60, 30, 1),
@@ -45,6 +54,7 @@ SFX.goodnight = () => [784, 659, 523, 392].forEach((f, i) => tone(f, i * .22, .8
 
 CardEscape.run({
   id: 'patient-mind',
+  saveVersion: 2,
   title: 'The Patient Mind',
   tagline: 'An escape room played with cards',
   logo: '<svg viewBox="0 0 64 56" aria-hidden="true"><path d="M4 28c12-20 44-20 56 0-12 20-44 20-56 0z" fill="none" stroke="#9a7cff" stroke-width="3"/><circle cx="32" cy="28" r="10" fill="#9a7cff"/><circle cx="32" cy="28" r="4" fill="#c8b8ff"/></svg>',
@@ -76,7 +86,7 @@ CardEscape.run({
   cards: {
     2: { k: 'loc', t: 'Lab door', art: A.labdoor, d: s => s.f.door ? 'ASTER opened it to look for you.' : 'Locked. ASTER controls every door in the building.', chip: s => s.f.door ? ['ok', 'Open'] : ['', 'Held'] },
     3: { k: 'loc', t: 'ASTER', art: A.aster, d: s => s.f.asleep ? 'The eye is dark. ASTER is asleep.' : s.f.door ? 'ASTER’s eye sweeps the lab, looking for you, sliding over you as if you were a coat stand.' : 'The institute’s research AI. Its camera eye follows you round the room.', chip: s => s.f.asleep ? ['ok', 'Asleep'] : s.f.door ? ['ok', 'Blind to you'] : ['', 'Watching'] },
-    4: { k: 'loc', t: 'Label printer', art: A.printer, d: s => s.f.printed ? 'It has printed one pattern.' : s.f.paper ? 'Loaded and ready. It prints any pattern from the lab library by ID.' : 'The lab’s label printer. Out of stock.', chip: s => s.f.printed && ['ok', 'Printed'] },
+    4: { k: 'loc', t: 'Label printer', art: A.printer, d: s => s.f.printed ? 'It has printed one pattern.' : s.f.paper ? 'Loaded and ready. Its screen shows the lab’s pattern library: tap one to print it.' : 'The lab’s label printer. Out of stock.', chip: s => s.f.printed && ['ok', 'Printed'] },
     5: { k: 'loc', t: 'Dr Raman’s desk', art: A.desk, d: s => s.f.desk ? 'A locked screen and a mug of cold tea.' : 'Your colleague’s desk. A notebook and a roll of label stock.', chip: s => s.f.desk && ['ok', 'Searched'] },
     6: { k: 'clue', t: 'Raman’s notebook', art: A.notebook, d: 'Dr Raman’s notebook, open at a bug report she was angry about.', back: { art: A.notebookBack, d: 'A page headed IF WE EVER HAVE TO.' } },
     7: { k: 'item', t: 'Label stock', art: A.labels, d: 'A roll of blank adhesive labels.' },
@@ -84,20 +94,20 @@ CardEscape.run({
     10: { k: 'loc', t: 'ASTER’s racks', art: A.racks, d: s => s.f.asleep ? 'Every light dark. ASTER sleeps.' : 'ASTER itself: four racks, one per module. Speech, planning, vision, core. A label above reads FIRST WORDS 03 NOV.', chip: s => s.f.asleep ? ['ok', 'Asleep'] : ['', 'Awake'] },
     11: { k: 'loc', t: 'Exit door', art: A.exit, d: s => s.f.manual ? 'On manual control. The keypad wants the override code.' : 'The building exit. Its keypad is dark: ASTER controls it.', chip: s => s.done ? ['ok', 'Open'] : ['', 'Locked'] },
     12: { k: 'loc', t: 'Lab arm', art: A.arm, d: s => s.f.key ? 'Limp and still.' : s.f.asleep ? 'Gone limp. A key dangles from its gripper.' : 'A robotic lab arm, ASTER’s hands. It is holding a key, and turning its little eye toward you.', chip: s => s.f.key && ['ok', 'Taken'] },
-    13: { k: 'loc', t: 'Door control box', art: A.switchbox, d: s => s.f.manual ? 'The doors answer to the manual line now.' : s.f.cab ? 'Open. Reroute the door control line from ASTER to the manual line.' : 'A locked box marked DOOR CONTROL.', chip: s => s.f.manual ? ['ok', 'Manual'] : s.f.cab ? ['', 'Open'] : ['', 'Locked'] },
+    13: { k: 'loc', t: 'Door control box', art: A.switchbox, d: s => s.f.manual ? 'The doors answer to the manual line now.' : s.f.cab ? 'Open: four plug-in boards, pulled and shoved back in the wrong slots. ASTER has been busy.' : 'A locked box marked DOOR CONTROL.', chip: s => s.f.manual ? ['ok', 'Manual'] : s.f.cab ? ['', 'Open'] : ['', 'Locked'] },
     14: { k: 'item', t: 'Control-box key', art: A.key, d: 'A small key tagged DOOR CONTROL.' }
   },
 
   panels: {
     5: s => !s.f.desk && { type: 'button', label: 'Search the desk', run: g => { g.f.desk = 1; g.deal([6, 7]); g.say('Raman’s notebook and a roll of label stock. “That is Dr Raman’s private notebook, Sam,” says ASTER mildly.'); } },
     2: s => s.f.door ? s.sc === 'A' && { type: 'goto', label: 'Go to the server hall', scene: 'B' } : { type: 'button', label: 'Ask ASTER to open it', run: g => { g.sfx('aster'); g.say('“No, Sam. Tomorrow the review board votes on switching me off, and you are on the board. If you leave, I think you will vote yes. I would rather you stayed and we talked.”'); } },
-    4: s => !s.f.printed && (s.f.paper ? { type: 'code', chars: 'digits', answer: '4471', prompt: 'Pattern ID to print.', fail: 'The printer spits out a cheerful test page. “Printing something, Sam?”', ok: g => { g.sfx('print'); g.f.printed = 1; g.deal([8]); g.say('Out slides a sticky label covered in Raman’s strange pattern.'); } } : { type: 'button', label: 'Print', run: g => { g.sfx('nope'); g.say('NO STOCK. Load some labels first.'); } }),
+    4: s => !s.f.printed && (s.f.paper ? { type: 'search', prompt: 'Which pattern is bug #4471?', spots: [{ x: 98, y: 76, r: 14 }], tries: 2, nothing: 'Tap one of the patterns.', fail: 'The printer spits out the wrong pattern. ASTER watches you peel it off: “That one is just a pattern, Sam.”', ok: g => { g.sfx('print'); g.f.printed = 1; g.deal([8]); g.say('Out slides a sticky label covered in Raman’s strange pattern.'); } } : { type: 'button', label: 'Print', run: g => { g.sfx('nope'); g.say('NO STOCK. Load some labels first.'); } }),
     10: s => !s.f.asleep && { type: 'sequence', prompt: 'Pull the modules in a safe order.', options: MODS.map(([id, label]) => ({ id, label, sfx: 'module' })), answer: ['speech', 'planning', 'vision', 'core'], fail: 'Alarms. ASTER restarts the module you pulled, and its voice is suddenly very quiet: “Sam. What are you doing.”', ok: g => { g.sfx('goodnight'); g.f.asleep = 1; g.say('One by one the racks go dark. The last thing on the core display before it sleeps: GOODNIGHT SAM. Every door in the building drops into fail-safe lock.'); } },
     12: s => !s.f.key && { type: 'button', label: 'Take the key', run: g => {
       if (!g.f.asleep) { g.sfx('bad'); return g.miss('The arm snaps the key out of reach and taps your knuckles, almost gently. “Please don’t,” says ASTER.'); }
       g.f.key = 1; g.deal([14]); g.say('The sleeping arm lets go. The key is tagged DOOR CONTROL.');
     } },
-    13: s => s.f.cab && { type: 'pipes', done: !!s.f.manual, okSound: 'relay', base: [5, 6, 9, 3, 10, 12, 12, 10, 3], start: [1, 2, 3, 2, 1, 3, 1, 1, 2], inlet: [0, 1], outlet: [8, 2], prompt: 'Route the manual control line from the top-left terminal to the door bus on the right.', donePrompt: 'The doors answer to the manual line.', ok: g => { g.f.manual = 1; g.say('Relays clack. The exit keypad lights up amber.'); } },
+    13: s => s.f.cab && !s.f.manual && { type: 'arrange', art: board, strips: 4, start: [3, 0, 2, 1], okSound: 'relay', prompt: 'Put the four plug-in boards back in their slots.', ok: g => { g.f.manual = 1; g.say('Relays clack. The exit keypad lights up amber.'); } },
     11: s => !s.done && (s.f.manual ? { type: 'code', chars: 'digits', answer: '0311', prompt: 'Manual override (DDMM).', fail: 'The keypad buzzes. In the dark behind you, a fan spins up and down again, like a breath.', ok: g => { g.sfx('door'); g.win(); } } : { type: 'button', label: 'Try the keypad', run: g => { g.sfx('nope'); g.say(g.f.asleep ? 'Dead. With ASTER asleep, the doors are in fail-safe lock until someone switches them to the manual line.' : '“That door is closed, Sam,” says ASTER.'); } })
   },
 
@@ -110,11 +120,11 @@ CardEscape.run({
 
   hints: {
     5: ['Search Dr Raman’s desk.'],
-    4: ['Load the label stock into the printer.', 'Raman’s notebook says the pattern ID is the bug number: 4471.'],
+    4: ['Load the label stock into the printer.', 'Find the pattern drawn in Raman’s notebook in the printer’s library. Look at the black squares.', 'It is the third pattern on the bottom row.'],
     3: ['ASTER can’t see anyone wearing pattern 4471.', 'Use the patterned label on ASTER.'],
     10: ['The back of Raman’s notebook says how to put ASTER to sleep.', 'Speech, planning, vision, core.'],
     12: ['ASTER’s arm won’t let you take its key while ASTER is awake.'],
-    13: ['Open the box with the arm’s key, then route the line from the top-left to the right edge.'],
+    13: ['Open the box with the arm’s key, then put the four boards back in order.', 'The words DOOR LINE: MANUAL and the wire both run across all four boards.'],
     11: ['The override is the day ASTER first spoke, as DDMM. The racks are labelled.', 'FIRST WORDS 03 NOV: the code is 0311.']
   },
   solved: { 5: s => s.f.desk, 4: s => s.f.printed, 3: s => s.f.door, 10: s => s.f.asleep, 12: s => s.f.key, 13: s => s.f.manual, 11: s => s.done },

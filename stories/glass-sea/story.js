@@ -30,10 +30,19 @@ const chartBase = () => `<rect x="4" y="4" width="152" height="102" rx="3" fill=
 const circ = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`;
 const disk = () => `<path fill-rule="evenodd" d="${circ(80, 55, 44)}${HOLES.map(([r, c]) => circ(lx(c), ly(r), 6)).join('')}" fill="${BR}" stroke="#7a5a1a" stroke-width="1.2"/>` + HOLES.map(([r, c]) => `<circle cx="${lx(c)}" cy="${ly(r)}" r="6" fill="none" stroke="#7a5a1a" stroke-width="1.2"/>`).join('') + `<path d="M80 13l4 8h-8z" fill="${RUST}"/><text x="80" y="31" font-size="5" text-anchor="middle" fill="#5a3f10" ${SERIF}>NORTH</text><circle cx="80" cy="55" r="3" fill="#7a5a1a"/>` + rep(12, i => `<path d="M${80 + Math.cos(i * .5236) * 40} ${55 + Math.sin(i * .5236) * 40}L${80 + Math.cos(i * .5236) * 43} ${55 + Math.sin(i * .5236) * 43}" stroke="#7a5a1a" stroke-width="1"/>`);
 
+/* the mural, whole: four signs, one per slab, under a line of words that runs across all four */
+const muralWhole = () => `<rect width="160" height="110" fill="#c99d6a"/>` + rep(14, i => `<path d="M${(i * 37) % 160} ${(i * 23) % 110}l8 3" stroke="#a37848" stroke-width="1.5"/>`) +
+  `<path d="M4 12c12-6 24 6 38 0s26-6 38 0 26 6 38 0 26-6 38 0" stroke="${RUST}" stroke-width="1.6" fill="none"/>` +
+  ORDER.map((k, i) => gly(k, 7 + i * 40, 26, 1.3, RUST)).join('') +
+  `<text x="80" y="76" font-size="8" text-anchor="middle" fill="${INK}" ${SERIF}>BEAT THUS, LEFT TO RIGHT,</text><text x="80" y="90" font-size="8" text-anchor="middle" fill="${INK}" ${SERIF}>AND IT WILL COME</text>` +
+  `<path d="M4 100c12 6 24-6 38 0s26 6 38 0 26-6 38 0 26 6 38 0" stroke="${RUST}" stroke-width="1.6" fill="none"/>`;
+/* the card face shows the slabs in their current order */
+const slabs = order => order.map((k, pos) => `<svg x="${pos * 40}" y="0" width="40" height="110" viewBox="${k * 40} 0 40 110" preserveAspectRatio="none">${muralWhole()}</svg><path d="M${pos * 40} 0v110" stroke="#6a4626" stroke-width="2"/>`).join('');
+
 const A = {
   condenser: s => sky() + dunes(78) + `<rect x="58" y="26" width="44" height="60" fill="#6e5a48"/><path d="M58 26l22-16 22 16z" fill="#5a4838"/>` + rep(5, i => `<path d="M62 ${34 + i * 9}h36" stroke="#4a3a2c" stroke-width="2"/>`) + `<path d="M102 70h24v14" stroke="#4a3a2c" stroke-width="4" fill="none"/>` + (s.f.flow ? `<path d="M126 84v6" stroke="#6fc2ff" stroke-width="3"/><circle cx="126" cy="92" r="2.5" fill="#6fc2ff"/>` : '') + `<circle cx="80" cy="58" r="6" fill="${s.f.flow ? '#6fc2ff' : '#3a2e24'}"/>`,
   crawler: s => sky() + dunes(74) + `<path d="M20 80V58l14-14h70l20 14v22z" fill="#7a6650"/><rect x="40" y="48" width="30" height="14" fill="#1a1830"/><path d="M20 80h104" stroke="#3a2e24" stroke-width="4"/>` + rep(6, i => `<circle cx="${30 + i * 17}" cy="86" r="7" fill="#3a2e24"/>`) + `<path d="M104 46l14-10" stroke="#3a2e24" stroke-width="3"/><path d="M118 36c4-4 10 0 6 6" stroke="${RUST}" stroke-width="2" fill="none"/>` + (s.f.crawler ? '' : `<rect x="44" y="52" width="10" height="8" fill="${BONE}"/>`),
-  mural: s => `<rect width="160" height="110" fill="#b98a5a"/>` + rep(14, i => `<path d="M${(i * 37) % 160} ${(i * 23) % 110}l8 3" stroke="#a37848" stroke-width="1.5"/>`) + `<rect x="12" y="16" width="136" height="58" rx="4" fill="#c99d6a" stroke="#8a6036" stroke-width="2"/>` + ORDER.map((k, i) => gly(k, 22 + i * 32, 30, 1.3, RUST) + `<text x="${35 + i * 32}" y="66" font-size="6" text-anchor="middle" fill="${INK}" ${SERIF}>${['I', 'II', 'III', 'IV'][i]}</text>`).join('') + (s.f.mural ? '' : `<path d="M40 74c10-30 40-50 120-58v58z" fill="${SAND}"/><path d="M0 110V74c40-6 80-10 160-4v40z" fill="${SAND}"/>`) + `<text x="80" y="96" font-size="6.5" text-anchor="middle" fill="${INK}" ${SERIF}>BEAT THUS, AND IT WILL COME</text>` + (s.f.mural ? '' : `<path d="M0 86h160v24H0z" fill="${SAND}"/>`),
+  mural: s => slabs(s.f.mural ? [0, 1, 2, 3] : (s.ar && s.ar[4]) || [2, 0, 3, 1]),
   door: s => `<rect width="160" height="110" fill="#6e5a48"/><rect x="34" y="10" width="92" height="94" rx="46" fill="${s.f.out ? NIGHT : '#4a3a2c'}"/>` + (s.f.out ? dunes(80).replace(/<path/g, '<path opacity=".9"') : rep(5, i => `<rect x="${44 + i * 15}" y="54" width="12" height="16" rx="2" fill="${BONE}" stroke="${BR}"/>`) + `<text x="80" y="40" font-size="6" text-anchor="middle" fill="${BONE}" ${SERIF}>NAME YOUR WATER</text>`) + `<path d="M0 104h160v6H0z" fill="${SAND}"/>`,
   skin: () => `<rect width="160" height="110" fill="#efe2c6"/><path d="M58 30c-14 10-16 50 0 64 12 10 32 10 44 0 16-14 14-54 0-64z" fill="#8a6036" opacity=".7"/><path d="M70 30v-12h20v12" fill="#5a3f22"/><path d="M62 60c10 4 26 4 36 0" stroke="#5a3f22" stroke-width="1.5" fill="none"/>`,
   skinFull: () => `<rect width="160" height="110" fill="#efe2c6"/><path d="M50 30c-18 12-20 54 0 66 14 10 46 10 60 0 20-12 18-54 0-66z" fill="#8a6036"/><path d="M68 30v-12h24v12" fill="#5a3f22"/><path d="M58 50c14 8 30 8 44 0" stroke="#6fc2ff" stroke-width="2" fill="none"/><circle cx="96" cy="18" r="3" fill="#6fc2ff"/>`,
@@ -56,6 +65,7 @@ SFX.grind = () => noise(0, 1.1, .3, 500, .6, 'lowpass', 200);
 
 CardEscape.run({
   id: 'glass-sea',
+  saveVersion: 2,
   title: 'The Glass Sea',
   tagline: 'An escape room played with cards',
   logo: '<svg viewBox="0 0 64 56" aria-hidden="true"><circle cx="44" cy="16" r="8" fill="#efe4cc"/><path d="M2 40c12-8 22-6 32 0s20 6 28-2v18H2z" fill="#c98d4c"/><path d="M8 50c8-10 22-12 30-4" stroke="#8a3d1c" stroke-width="4" fill="none" stroke-linecap="round"/></svg>',
@@ -85,7 +95,7 @@ CardEscape.run({
   cards: {
     2: { k: 'loc', t: 'Dew condenser', art: A.condenser, d: s => s.f.flow ? 'Cold drops gather and fall from the spout.' : 'The station’s condenser. The dew lines inside are twisted out of place.', chip: s => s.f.flow ? ['ok', 'Dripping'] : ['', 'Dry'] },
     3: { k: 'loc', t: 'Dead crawler', art: A.crawler, d: s => s.f.crawler ? 'Your crawler, stripped of everything useful.' : 'Your crawler, cooling in the dark. Its cab still holds your things.', chip: s => s.f.crawler && ['ok', 'Searched'] },
-    4: { k: 'loc', t: 'Old mural', art: A.mural, d: s => s.f.mural ? 'Four signs, numbered, over the words: BEAT THUS, AND IT WILL COME.' : 'A carving on the wall, mostly buried in drifted sand.', chip: s => s.f.mural && ['ok', 'Cleared'] },
+    4: { k: 'loc', t: 'Old mural', art: A.mural, d: s => s.f.mural ? 'Four signs in a row, over the words: BEAT THUS, LEFT TO RIGHT, AND IT WILL COME.' : 'A carving on the wall, cracked into four slabs and shoved out of line by the drifting sand.', chip: s => s.f.mural && ['ok', 'Cleared'] },
     5: { k: 'loc', t: 'Sealed door', art: A.door, d: s => s.f.out ? 'Open. Beyond it, the Glass Sea.' : 'Five letter stones, and above them: NAME YOUR WATER. The wells only open for those who know where they are going.', chip: s => s.f.out ? ['ok', 'Open'] : ['', 'Sealed'] },
     6: { k: 'item', t: 'Empty water skin', art: A.skin, d: 'Bone dry. You need to fill it before you cross.' },
     7: { k: 'item', t: 'Star disk', art: A.disk, d: 'A brass disk pierced with five holes, with NORTH marked at one edge. It belongs on a chart.',
@@ -101,8 +111,8 @@ CardEscape.run({
 
   panels: {
     3: s => !s.f.crawler && { type: 'button', label: 'Search the cab', run: g => { g.f.crawler = 1; g.deal([6, 8]); g.say('Your water skin, empty, and a chart you bought in the last town and never understood.'); } },
-    4: s => !s.f.mural && { type: 'button', label: 'Brush away the sand', run: g => { g.sfx('wind'); g.f.mural = 1; g.deal([7]); g.say('Four signs appear, numbered I to IV. Something brass was wedged behind the sand: a pierced disk.'); } },
-    2: s => ({ type: 'pipes', done: !!s.f.flow, okSound: 'pour', base: [6, 9, 10, 5, 7, 12, 3, 12, 3], start: [2, 1, 1, 1, 3, 2, 3, 2, 1], inlet: [1, 1], outlet: [7, 4], prompt: 'Turn the dew lines so they run from the collector at the top to the spout at the bottom.', donePrompt: 'The dew runs down to the spout.', ok: g => { g.f.flow = 1; g.say('Cold drops gather at the spout. It is slow, but it is water.'); } }),
+    4: s => !s.f.mural && { type: 'arrange', art: muralWhole, strips: 4, start: [2, 0, 3, 1], okSound: 'shimmer', prompt: 'Shove the four slabs back into line.', ok: g => { g.sfx('wind'); g.f.mural = 1; g.deal([7]); g.say('The slabs grind back into line: four signs, and a line of words. Behind the last slab, something brass was wedged: a pierced disk.'); } },
+    2: s => !s.f.flow && { type: 'button', label: 'Straighten the dew lines', run: g => { g.sfx('pour'); g.f.flow = 1; g.say('Cold drops gather at the spout. It is slow, but it is water.'); } },
     5: s => s.f.out ? s.sc === 'A' && { type: 'goto', label: 'Step out onto the dunes', scene: 'B' } : { type: 'code', chars: 'letters', answer: 'TAMRA', prompt: 'Name your water: set the five letter stones.', fail: 'The stones grind back. Sand hisses through the door seal.', ok: g => { g.sfx('grind'); g.f.out = 1; g.scene('B'); g.deal([11, 12, 13], false); g.say('Tamra, the oasis. The door grinds open onto the dune edge. Out on the sand, the ripples turn toward the sound.'); g.sfx('rumble'); } },
     13: s => !s.f.bones && { type: 'button', label: 'Dig through the bones', run: g => { g.f.bones = 1; g.deal([14]); g.say('A mallet made from a single bone, still bound with leather.'); } },
     11: s => s.f.mallet && !s.f.lured && { type: 'sequence', options: [{ id: 'sun', label: 'Sun', sfx: 'drum' }, { id: 'wind', label: 'Wind', sfx: 'drum' }, { id: 'moon', label: 'Moon', sfx: 'drum' }, { id: 'stone', label: 'Stone', sfx: 'drum' }], answer: ORDER, prompt: 'Beat the four skins in order.', fail: 'The rhythm is wrong. The ripples turn toward you instead.', ok: g => { g.sfx('rumble'); g.f.lured = 1; g.say('Far to the east, a dune lifts and collapses. The Long One has answered the drum, and it is going the wrong way, which is to say the right way.'); } },
@@ -122,11 +132,11 @@ CardEscape.run({
 
   hints: {
     3: ['Your things are still in the crawler’s cab.'],
-    4: ['The mural is buried. Clear it.'],
-    2: ['Turn the dew lines until they connect the top collector to the bottom spout.'],
+    4: ['The mural has cracked into four slabs. Put them back in line: the words and the wavy border run across all four.'],
+    2: ['Straighten the condenser’s dew lines.'],
     6: ['Hold the empty skin under the condenser once it drips.'],
     5: ['The door wants the name of where you are going. The star disk belongs on the chart.', 'Drag the star disk onto the sand chart. Turn it so NORTH is at the top and slide it until a letter shows in each hole.', 'The word is TAMRA.'],
-    11: ['You need something to beat the drum with. Search the bones.', 'Beat the skins in the order the mural numbers them.', 'Moon, stone, sun, wind.'],
+    11: ['You need something to beat the drum with. Search the bones.', 'Beat the skins in the order the mural shows them, left to right.', 'Moon, stone, sun, wind.'],
     12: ['Lure the Long One away with the thumper, and carry water.']
   },
   solved: { 3: s => s.f.crawler, 4: s => s.f.mural, 2: s => s.f.flow, 5: s => s.f.out, 13: s => s.f.bones, 11: s => s.f.lured, 12: s => s.done },

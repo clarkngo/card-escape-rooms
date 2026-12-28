@@ -14,7 +14,10 @@ const wall = () => `<rect width="160" height="110" fill="${DTEAL}"/>` + rep(6, i
 const crt = (lines, c = GREEN) => `<rect x="34" y="16" width="92" height="64" rx="10" fill="#0a1410"/>` + lines.map((t, i) => `<text x="42" y="${30 + i * 11}" font-size="7" fill="${c}" ${M}>${t}</text>`).join('') + rep(14, i => `<path d="M36 ${18 + i * 4.5}h88" stroke="#fff" stroke-width=".3" opacity=".05"/>`);
 
 const A = {
-  scrubber: s => wall() + `<rect x="30" y="14" width="100" height="78" rx="6" fill="${STEEL}"/><circle cx="64" cy="52" r="22" fill="${DST}"/>` + rep(6, i => `<path d="M64 52l${Math.round(Math.cos(i * 1.05) * 18)} ${Math.round(Math.sin(i * 1.05) * 18)}" stroke="${s.f.air ? CREAM : '#5a6466'}" stroke-width="4"/>`) + `<rect x="94" y="26" width="28" height="18" fill="#0a1410"/><text x="108" y="38" font-size="7" text-anchor="middle" fill="${s.f.air ? GREEN : RUST}" ${M}>${s.f.air ? 'O2 OK' : 'O2 12%'}</text>` + (s.f.panel ? `<rect x="94" y="52" width="28" height="30" fill="${DST}"/>` : `<rect x="94" y="52" width="28" height="30" fill="${CREAM}"/>` + [[96, 54], [118, 54], [96, 78], [118, 78]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.6" fill="${INK}"/>`).join('')),
+  scrubber: s => s.f.panel && !s.f.air ? wall() + `<rect x="10" y="8" width="140" height="88" rx="6" fill="${DST}" stroke="${STEEL}" stroke-width="3"/><circle cx="52" cy="46" r="24" fill="#2a3234"/>` + rep(6, i => `<path d="M52 46l${Math.round(Math.cos(i * 1.05 + .3) * 20)} ${Math.round(Math.sin(i * 1.05 + .3) * 20)}" stroke="#5a6466" stroke-width="4"/>`) +
+    `<circle cx="122.5" cy="25" r="10" fill="${GREEN}" opacity=".22"/><rect x="118" y="19" width="9" height="13" rx="2" fill="${GREEN}"/><path d="M116 30h13" stroke="${STEEL}" stroke-width="3"/>` +
+    ['M14 82C40 82 60 64 96 64S140 40 146 20', 'M20 16C60 20 90 30 104 50S120 92 150 90', 'M100 12V40C100 60 130 60 132 78V96', 'M12 60C30 50 34 90 70 88S110 74 146 70'].map(d => `<path d="${d}" stroke="${STEEL}" stroke-width="9" fill="none"/><path d="${d}" stroke="#9aa6a8" stroke-width="2" fill="none" opacity=".5"/>`).join('') +
+    `<text x="80" y="104" font-size="6.5" text-anchor="middle" fill="${RUST}" ${M}>FAN JAMMED · O2 12%</text>` : wall() + `<rect x="30" y="14" width="100" height="78" rx="6" fill="${STEEL}"/><circle cx="64" cy="52" r="22" fill="${DST}"/>` + rep(6, i => `<path d="M64 52l${Math.round(Math.cos(i * 1.05) * 18)} ${Math.round(Math.sin(i * 1.05) * 18)}" stroke="${s.f.air ? CREAM : '#5a6466'}" stroke-width="4"/>`) + `<rect x="94" y="26" width="28" height="18" fill="#0a1410"/><text x="108" y="38" font-size="7" text-anchor="middle" fill="${s.f.air ? GREEN : RUST}" ${M}>${s.f.air ? 'O2 OK' : 'O2 12%'}</text>` + (s.f.panel ? `<rect x="94" y="52" width="28" height="30" fill="${DST}"/>` : `<rect x="94" y="52" width="28" height="30" fill="${CREAM}"/>` + [[96, 54], [118, 54], [96, 78], [118, 78]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.6" fill="${INK}"/>`).join('')),
   porter: s => wall() + `<ellipse cx="80" cy="92" rx="34" ry="5" fill="#0006"/>` + (s.f.porter ? `<circle cx="80" cy="48" r="22" fill="${CREAM}"/><circle cx="80" cy="48" r="13" fill="${INK}"/><circle cx="80" cy="48" r="6" fill="${GREEN}"/><path d="M58 70l-16 16M102 70l16 16" stroke="${STEEL}" stroke-width="4"/><path d="M80 70v18" stroke="${STEEL}" stroke-width="5"/><path d="M60 26l-8-10M100 26l8-10" stroke="${STEEL}" stroke-width="2"/><circle cx="52" cy="16" r="3" fill="${MUST}"/><circle cx="108" cy="16" r="3" fill="${MUST}"/>` : `<g transform="rotate(70 80 80)"><circle cx="80" cy="60" r="22" fill="${CREAM}"/><circle cx="80" cy="60" r="13" fill="${INK}"/><circle cx="80" cy="60" r="6" fill="#333"/></g><path d="M40 90l20-6M108 92l16-10" stroke="${STEEL}" stroke-width="4"/>`) + `<text x="80" y="106" font-size="6" text-anchor="middle" fill="${CREAM}" ${F}>PORTER · UNIT 3</text>`,
   terminal: s => wall() + `<rect x="26" y="8" width="108" height="84" rx="8" fill="${CREAM}"/>` + crt(s.f.term ? ['OVERSEER ACCESS', 'WELCOME, OVERSEER.', 'DOOR: UNLOCKED', '>_'] : ['BRIGHTSIDE OS 4.1', 'OVERSEER LOGIN', 'PASSWORD: _______', '>_']) + `<circle cx="120" cy="86" r="3" fill="${s.f.term ? GREEN : RUST}"/>`,
   locker: s => wall() + `<rect x="46" y="8" width="68" height="84" fill="${MUST}"/><path d="M80 8v84" stroke="#a87a1e" stroke-width="2"/>` + rep(3, i => `<path d="M${52 + i * 6} 16h0M${86 + i * 6} 16h0" stroke="#a87a1e" stroke-width="4" stroke-linecap="round"/>`) + (s.f.locker ? `<path d="M80 8l24 6v74l-24 4z" fill="#a87a1e"/><rect x="50" y="30" width="26" height="40" fill="${INK}"/>` : `<rect x="74" y="46" width="12" height="8" rx="2" fill="${STEEL}"/>`) + `<text x="80" y="104" font-size="6" text-anchor="middle" fill="${CREAM}" ${F}>SUPPLIES · RESIDENTS ONLY</text>`,
@@ -38,6 +41,7 @@ SFX.whirr = () => tone(200, 0, 1.2, 'sawtooth', .03, 900);
 
 CardEscape.run({
   id: 'shelter-nine',
+  saveVersion: 2,
   title: 'Shelter Nine',
   tagline: 'An escape room played with cards',
   logo: '<svg viewBox="0 0 64 56" aria-hidden="true"><circle cx="32" cy="28" r="24" fill="#7d8a8c"/><circle cx="32" cy="28" r="8" fill="#e0a82e"/><text x="32" y="32" font-size="10" text-anchor="middle" fill="#22282a" font-family="Righteous, sans-serif">9</text></svg>',
@@ -69,7 +73,7 @@ CardEscape.run({
   },
 
   cards: {
-    2: { k: 'loc', t: 'Air scrubber', art: A.scrubber, d: s => s.f.air ? 'Humming steadily. The air smells of metal and, for once, of air.' : s.f.panel ? 'The service panel is off. The ducts behind it are twisted out of line.' : 'The machine that makes the air. Its service panel is bolted shut.', chip: s => s.f.air ? ['ok', 'Running'] : ['', 'Failing'] },
+    2: { k: 'loc', t: 'Air scrubber', art: A.scrubber, d: s => s.f.air ? 'Humming steadily. The air smells of metal and, for once, of air.' : s.f.panel ? 'The service panel is off. Behind it, a tangle of ducts, and something is jammed in there: the fan can’t turn.' : 'The machine that makes the air. Its service panel is bolted shut.', chip: s => s.f.air ? ['ok', 'Running'] : ['', 'Failing'] },
     3: { k: 'loc', t: 'Porter unit', art: A.porter, d: s => s.f.told ? 'Porter repeats, helpfully: “The overseer’s password, in Friendly Code: T-V-O-S-J-T-F!”' : s.f.porter ? '“Good morning, resident! How may Porter help?” Its single eye glows green.' : 'A round house robot, lying on its side. Its power cell bay is empty.', chip: s => s.f.porter ? ['ok', 'Awake'] : ['', 'No power'] },
     4: { k: 'loc', t: 'Overseer terminal', art: A.terminal, d: s => s.f.term ? 'Logged in as overseer. The great door is unlocked.' : 'The overseer’s terminal. It wants a seven-letter password.', chip: s => s.f.term ? ['ok', 'Logged in'] : ['', 'Locked'] },
     5: { k: 'loc', t: 'Supply locker', art: A.locker, d: s => s.f.locker ? 'Empty now, apart from a lot of canned beans.' : 'A mustard-yellow locker. The latch is rusted, but not locked.', chip: s => s.f.locker && ['ok', 'Opened'] },
@@ -84,7 +88,7 @@ CardEscape.run({
 
   panels: {
     5: s => !s.f.locker && { type: 'button', label: 'Open the locker', run: g => { g.f.locker = 1; g.deal([6, 7]); g.say('A wrench, a welcome pamphlet, and four hundred cans of beans.'); } },
-    2: s => s.f.panel && { type: 'pipes', done: !!s.f.air, okSound: 'whirr', base: [5, 6, 9, 6, 9, 10, 9, 3, 12], start: [1, 2, 3, 1, 2, 1, 3, 2, 1], inlet: [6, 8], outlet: [2, 1], prompt: 'Turn the ducts so air flows from the intake (bottom left) to the vent (top right).', donePrompt: 'Air is flowing.', ok: g => { g.f.air = 1; g.deal([8]); g.say('The fan spins up and the readout climbs: 15%, 18%, 21%. Something rattles loose inside: a spare fusion cell.'); } },
+    2: s => s.f.panel && !s.f.air && { type: 'search', prompt: 'Find what is jamming the scrubber.', spots: [{ x: 122, y: 25, r: 9 }], nothing: 'Just dusty duct.', fail: 'You bark your knuckles on a hot duct. The air is getting thin.', ok: g => { g.sfx('whirr'); g.f.air = 1; g.deal([8]); g.say('The fan spins up and the readout climbs: 15%, 18%, 21%. Something rattles loose inside: a spare fusion cell.'); } },
     3: s => s.f.porter && !s.f.told && { type: 'button', label: 'Ask about the overseer', run: g => { g.sfx('beep'); g.f.told = 1; g.say('“The overseer’s password is a secret, resident! But Porter may say it in Friendly Code: T-V-O-S-J-T-F. Have a bright day!”'); } },
     4: s => !s.f.term && { type: 'code', chars: 'letters', answer: 'SUNRISE', prompt: 'Enter the overseer password.', fail: 'ACCESS DENIED. A recorded voice says: “Nice try, resident!”', ok: g => { g.sfx('beep'); g.f.term = 1; g.scene('B'); g.deal([10, 11, 12], false); g.say('WELCOME, OVERSEER. Somewhere deep in the walls, a lock you have never heard before goes clunk. The door hall is open.'); } },
     11: s => !s.f.suit && { type: 'button', label: 'Take the whole suit', run: g => { g.f.suit = 1; g.deal([9]); g.say('You take the only good suit off its hook.'); } },
@@ -95,14 +99,14 @@ CardEscape.run({
   },
 
   uses: {
-    '6>2': g => { g.sfx('turn'); g.f.panel = 1; g.drop(6); g.say('You wrench the service panel off. The ducts behind it are twisted out of line.'); },
+    '6>2': g => { g.sfx('turn'); g.f.panel = 1; g.drop(6); g.say('You wrench the service panel off. Behind it, a tangle of ducts. Something in there is stopping the fan.'); },
     '8>3': g => { g.sfx('whirr'); g.f.porter = 1; g.drop(8); g.say('You slot the cell in. Porter rights itself, its eye glows green, and it says: “Good morning, resident!”'); },
     '8>2': g => { g.sfx('nope'); g.say('The scrubber runs on mains power. That cell is for something smaller.'); }
   },
 
   hints: {
     5: ['Open the locker.'],
-    2: ['Use the wrench on the scrubber to take the panel off.', 'Then turn the ducts so air flows from the intake to the vent.'],
+    2: ['Use the wrench on the scrubber to take the panel off.', 'Something is wedged in the ducts behind the panel. Look for a faint green glow.', 'It is high on the right, wedged between two ducts.'],
     3: ['Porter needs a power cell. One fell out of the scrubber when you fixed it.', 'Once Porter is awake, ask it about the overseer.'],
     4: ['Porter gave you the password in Friendly Code. The back of the pamphlet explains it.', 'Move each letter one step back: T→S, V→U...', 'The password is SUNRISE.'],
     11: ['Take the good suit.'],
