@@ -305,9 +305,9 @@ window.STORIES = [
     id: 'locked-study',
     path: 'stories/locked-study/',
     title: 'The Locked Study',
-    blurb: 'A five-minute example that shows every building block. Copy it to write your own story.',
-    length: '5 min',
-    cards: 6,
+    blurb: 'A short example that shows the main building blocks, including piecing a torn note together, searching a picture and shining a candle across a letter. Copy it to write your own story.',
+    length: '5–10 min',
+    cards: 8,
     cover: '<svg viewBox="0 0 160 110" aria-hidden="true"><rect width="160" height="110" fill="#2a1830"/><rect x="58" y="16" width="44" height="80" rx="2" fill="#5e3722"/><rect x="63" y="22" width="15" height="30" fill="#6d4129"/><rect x="82" y="22" width="15" height="30" fill="#6d4129"/><rect x="63" y="58" width="15" height="32" fill="#6d4129"/><rect x="82" y="58" width="15" height="32" fill="#6d4129"/><circle cx="99" cy="60" r="2.5" fill="#d9b24c"/><rect x="108" y="48" width="12" height="16" rx="2" fill="#2a2a2e"/><path d="M58 96 40 110h80l-18-14z" fill="#e7c46a" opacity=".25"/></svg>'
   }
 ];

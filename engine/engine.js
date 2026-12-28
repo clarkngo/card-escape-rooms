@@ -205,9 +205,9 @@ function run(S) {
 <div id="ov" class="ov" hidden><div id="fc" class="fc" tabindex="-1" role="dialog" aria-modal="true"></div></div>`;
 
   /* ---------- state ---------- */
-  const st0 = () => ({ v: 1, on: false, sc: S.start.scene || SK[0], hand: [...(S.start.hand || [])], dealt: [...S.start.dealt], f: {}, lk: {}, pz: {}, sq: {}, rot: {}, al: {}, tried: false, nope: 0, mis: 0, hn: 0, hs: {}, ch: {}, el: 0, done: false, msg: S.start.msg || 'Tap a card to look closer.' });
+  const st0 = () => ({ v: 1, on: false, sc: S.start.scene || SK[0], hand: [...(S.start.hand || [])], dealt: [...S.start.dealt], f: {}, lk: {}, pz: {}, sq: {}, rot: {}, al: {}, sr: {}, srw: {}, ar: {}, rv: {}, tried: false, nope: 0, mis: 0, hn: 0, hs: {}, ch: {}, el: 0, done: false, msg: S.start.msg || 'Tap a card to look closer.' });
   let st = st0(), t0 = performance.now();
-  const ui = { pf: null, focus: null, sel: null, flip: false, nw: [], shake: false, side: 'f', al: null };
+  const ui = { pf: null, focus: null, sel: null, flip: false, nw: [], shake: false, side: 'f', al: null, rv: null, cur: null, arSel: null };
 
   const elapsed = () => st.el + (st.on && !st.done ? performance.now() - t0 : 0);
   const desc = id => { const d = C[id].d; return typeof d === 'function' ? d(st) : d; };
@@ -297,12 +297,75 @@ function run(S) {
     const n = N(p), R = pz(id, p), { wet } = flow(id, p);
     return `<p>${p.done ? p.donePrompt || 'Connected.' : p.prompt || 'Turn the tiles to connect the inlet to the outlet.'}</p><div class="pipes" style="grid-template-columns:repeat(${n},72px)"><span class="stub" style="${stub(...p.inlet, n)}"></span><span class="stub" style="${stub(...p.outlet, n)}"></span>${p.base.map((b, i) => `<button class="tile" data-act="pipe" data-i="${i}" aria-label="Pipe tile ${i + 1}, turn it"${p.done ? ' disabled' : ''}>${tileSvg(b, R[i], wet.has(i))}</button>`).join('')}</div>`;
   }
+  /* search: tap the right spot in the card's own picture */
+  const found = id => st.sr[id] || (st.sr[id] = []);
+  const ring = (x, y, r, cls) => `<circle class="${cls}" cx="${x}" cy="${y}" r="${r}"/>`;
+  function searchArt(id, p, inner) {
+    const f = found(id), c = ui.cur || [80, 55];
+    return `<svg id="srsvg" viewBox="0 0 160 110" tabindex="0" role="img" aria-label="Search the picture: tap where you want to look. Arrow keys move the magnifier and Enter looks there.">${inner}<g class="rings">${p.spots.map((sp, i) => f.includes(i) ? ring(sp.x, sp.y, sp.r || 8, 'hit') : '').join('')}</g><circle id="srcur" cx="${c[0]}" cy="${c[1]}" r="7" style="display:${ui.cur ? 'inline' : 'none'}"/></svg>`;
+  }
+  function look(x, y) {
+    const id = ui.focus, p = id && id !== 'reset' ? spec(id) : null; if (!p || p.type !== 'search') return;
+    const f = found(id), g = $('#srsvg .rings'), near = (sp, k) => Math.hypot(sp.x - x, sp.y - y) <= (sp.r || 8) + 2;
+    const i = p.spots.findIndex((sp, k) => !f.includes(k) && near(sp, k));
+    if (i < 0) {
+      if (p.spots.some((sp, k) => f.includes(k) && near(sp, k))) return say('You have already found that.');
+      sfx('nope'); g?.insertAdjacentHTML('beforeend', ring(x, y, 6, 'no')); setTimeout(() => $('#srsvg .no')?.remove(), 650);
+      st.srw[id] = (st.srw[id] || 0) + 1;
+      if (st.srw[id] >= (p.tries || 4)) { st.srw[id] = 0; miss(p.fail || 'You have been poking at it for a while. Look more carefully.'); const n = $('.pn'); n?.classList.remove('shake'); void n?.offsetWidth; n?.classList.add('shake'); $('#mis').textContent = st.mis; }
+      else say(p.nothing || 'Nothing there.');
+      save(); return;
+    }
+    const sp = p.spots[i]; f.push(i); st.srw[id] = 0; sfx(sp.sfx || 'good'); save();
+    g?.insertAdjacentHTML('beforeend', ring(sp.x, sp.y, sp.r || 8, 'hit new'));
+    const all = f.length === p.spots.length;
+    setTimeout(() => { if (sp.ok) sp.ok(api); if (all) { if (ui.focus === id) ui.focus = null; if (p.ok) p.ok(api); } render(); }, 500);
+  }
+  const svgPt = (sv, e) => { const m = sv.getScreenCTM(); if (!m) return null; const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()); return [Math.max(0, Math.min(160, q.x)), Math.max(0, Math.min(110, q.y))]; };
+
+  /* arrange: strips cut from one picture, to be put back in order */
+  const ord = (id, p) => { const n = p.strips || 4; return st.ar[id] || (st.ar[id] = p.start ? [...p.start] : Array.from({ length: n }, (_, i) => (i + 1) % n)); };
+  function arrangeHTML(id, p) {
+    const n = p.strips || 4, w = 160 / n, A = ord(id, p), sel = ui.arSel;
+    return `<p>${p.prompt || 'Put the strips back in order.'} <span class="sub">Tap two strips to swap them, or drag one onto another.</span></p><div class="arr">${A.map((k, i) => `<button class="strip${sel === i ? ' on' : ''}" data-act="arr" data-i="${i}" style="aspect-ratio:${w}/110" aria-label="Strip in place ${i + 1} of ${n}${sel === i ? ', picked up' : ''}. Arrow keys move it.">${svg(p.art(st), `${k * w} 0 ${w} 110`).replace('<svg ', '<svg preserveAspectRatio="none" ')}</button>`).join('')}</div>`;
+  }
+  function arrSwap(a, b) {
+    const id = ui.focus, p = id && id !== 'reset' ? spec(id) : null; if (!p || p.type !== 'arrange') return;
+    const A = ord(id, p); if (a !== b) { [A[a], A[b]] = [A[b], A[a]]; sfx('flip'); }
+    ui.arSel = null; save();
+    if (A.every((k, i) => k === i)) {
+      sfx(p.okSound || 'good'); renderOv(); $('.arr')?.classList.add('ok');
+      setTimeout(() => { if (ui.focus === id) ui.focus = null; p.ok(api); render(); }, 800);
+    } else { renderOv(); $(`.strip[data-i="${b}"]`)?.focus({ preventScroll: true }); }
+  }
+
+  /* reveal: shine a light card across another card to see what is hidden in it */
+  const revs = id => { const R = C[id] && C[id].reveal; return !R ? [] : Array.isArray(R) ? R : [R]; };
+  const revOn = (a, b) => revs(a).find(R => R.on === b);
+  function revealHTML() {
+    const { l, t, x, y } = ui.rv, R = revOn(l, t), r = R.r || 20, done = st.rv[l + '>' + t], c = `cx="${x}" cy="${y}" r="${r}"`;
+    return `<div class="fl ${C[t].k}"><div class="fr"><div class="fh"><span class="no">${t}</span><h2 id="ftitle">${C[l].t} on ${C[t].t.toLowerCase()}</h2></div><p class="fd" style="margin-top:8px">${R.prompt || `Move the ${C[l].t.toLowerCase()} slowly across the card.`}</p><div class="art big rvw${done ? ' ok' : ''}"><svg id="rvsvg" viewBox="0 0 160 110" tabindex="0" aria-label="Drag across the card to move the light. Arrow keys also move it.">${C[t].art(st)}<defs><radialGradient id="rvgi"><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient><radialGradient id="rvgo"><stop offset=".55" stop-color="#000"/><stop offset="1" stop-color="#fff"/></radialGradient><mask id="rvin" maskUnits="userSpaceOnUse" x="0" y="0" width="160" height="110"><rect width="160" height="110" fill="#000"/><circle class="rvc" ${c} fill="url(#rvgi)"/></mask><mask id="rvout" maskUnits="userSpaceOnUse" x="0" y="0" width="160" height="110"><rect width="160" height="110" fill="#fff"/><circle class="rvc" ${c} fill="url(#rvgo)"/></mask></defs><rect width="160" height="110" fill="#000" opacity="${R.dark ?? .6}" mask="url(#rvout)"/><circle class="rvc" ${c} fill="${R.tint || '#ffd98a'}" opacity=".16"/><g mask="url(#rvin)">${R.art(st)}</g></svg></div><div class="fa">${btn('close', 'Put it down', 'alt')}</div></div><div class="bk"></div></div>`;
+  }
+  function rvMove(x, y) {
+    if (!ui.rv) return; ui.rv.x = x; ui.rv.y = y;
+    document.querySelectorAll('#rvsvg .rvc').forEach(c => { c.setAttribute('cx', x); c.setAttribute('cy', y); });
+    const { l, t } = ui.rv, R = revOn(l, t), k = l + '>' + t;
+    if (R.at && !st.rv[k] && Math.hypot(R.at[0] - x, R.at[1] - y) <= (R.within || 10)) {
+      st.rv[k] = 1; sfx(R.sfx || 'good'); $('.rvw')?.classList.add('ok');
+      if (R.ok) { R.ok(api); $('#msg').textContent = st.msg; }
+      save();
+    }
+  }
+  let rvDrag = false;
+
   function panelHTML(id) {
     const p = spec(id); if (!p) return '';
     const pr = p.prompt ? `<p>${p.prompt}</p>` : '';
     if (p.type === 'button' || p.type === 'goto') return pr + btn('panel', p.label, 'go');
     if (p.type === 'code') return pr + dials(lock(id, p), chars(p), p.chars === 'letters' ? 'Letter' : 'Digit', p.chars === 'letters' ? 26 : 10) + btn('try', p.tryLabel || 'Try it', 'go');
     if (p.type === 'pipes') return pipesHTML(id, p);
+    if (p.type === 'arrange') return arrangeHTML(id, p);
+    if (p.type === 'search') { const n = p.spots.length, f = found(id).length; return `<p>${p.prompt || 'Tap the picture where you want to look.'}</p>` + (n > 1 ? `<p class="sub">Found ${f} of ${n}.</p>` : ''); }
     if (p.type === 'sequence') {
       const done = st.sq[id] || [];
       return pr + `<div class="seq">${p.options.map(opt).map(o => { const k = done.indexOf(o.id); return `<button class="sq${k >= 0 ? ' on' : ''}" data-act="seq" data-v="${o.id}"${k >= 0 ? ' disabled' : ''}><b>${k >= 0 ? k + 1 : ''}</b>${o.label}</button>`; }).join('')}</div>` + (done.length ? btn('seqReset', 'Start again', 'alt') : '');
@@ -311,10 +374,10 @@ function run(S) {
   }
   function focusHTML(id) {
     const c = C[id], inHand = st.hand.includes(id), H = S.hints && S.hints[id], n = st.hs[id] || 0, p = panelHTML(id);
-    const bs = ui.side === 'b' && c.back, art = bs ? c.back.art(st) : c.art(st);
+    const bs = ui.side === 'b' && c.back, art = bs ? c.back.art(st) : c.art(st), P = !bs && spec(id), srch = P && P.type === 'search';
     const d = bs ? (typeof c.back.d === 'function' ? c.back.d(st) : c.back.d || '') : desc(id);
     const handle = (c.back ? btn('side', bs ? 'Turn to the front' : 'Turn it over', 'alt') : '') + (c.turn ? btn('rot', 'Rotate', 'alt') : '');
-    const front = `<div class="fh"><span class="no">${id}</span><h2 id="ftitle">${c.t}${bs ? ', back' : ''}</h2><span class="kd">${KIND[c.k]}</span></div><div class="art big">${artSvg(id, art)}</div><p class="fd">${d}</p>${p && !bs ? `<div class="pn${ui.shake ? ' shake' : ''}">${p}</div>` : ''}<div class="fa">${inHand ? btn('pick', c.overlay ? 'Lay it over a card…' : 'Use on a card…', 'go') : ''}${handle}${H && !solved(id) ? btn('hint', n ? 'See hints' : 'Hint (adds one)', 'alt') : ''}${btn('close', 'Close', 'alt')}</div>`;
+    const front = `<div class="fh"><span class="no">${id}</span><h2 id="ftitle">${c.t}${bs ? ', back' : ''}</h2><span class="kd">${KIND[c.k]}</span></div><div class="art big${srch ? ' srch' : ''}">${srch ? searchArt(id, P, art) : artSvg(id, art)}</div><p class="fd">${d}</p>${p && !bs ? `<div class="pn${ui.shake ? ' shake' : ''}">${p}</div>` : ''}<div class="fa">${inHand ? btn('pick', c.overlay ? 'Lay it over a card…' : c.reveal ? 'Shine it on a card…' : 'Use on a card…', 'go') : ''}${handle}${H && !solved(id) ? btn('hint', n ? 'See hints' : 'Hint (adds one)', 'alt') : ''}${btn('close', 'Close', 'alt')}</div>`;
     const back = H ? `<h3>Hints · ${c.t}</h3><ol>${H.slice(0, n).map(h => `<li>${h}</li>`).join('')}</ol><div class="fa">${n < H.length ? btn('more', 'Another hint (adds one)', 'alt') : ''}${btn('unflip', 'Back to the card')}</div>` : '';
     return `<div class="fl ${c.k}${ui.flip ? ' on' : ''}"><div class="fr">${front}</div><div class="bk">${back}</div></div>`;
   }
@@ -363,7 +426,7 @@ function run(S) {
   function renderOv() {
     const ov = $('#ov'), fc = $('#fc');
     let h = '';
-    if (!st.on) h = introHTML(); else if (st.done) h = endHTML(); else if (chapterDue()) h = chapterHTML(); else if (ui.focus === 'reset') h = resetHTML(); else if (ui.focus === 'align') h = alignHTML(); else if (ui.focus === 'use') h = useHTML(); else if (ui.focus) h = focusHTML(ui.focus);
+    if (!st.on) h = introHTML(); else if (st.done) h = endHTML(); else if (chapterDue()) h = chapterHTML(); else if (ui.focus === 'reset') h = resetHTML(); else if (ui.focus === 'align') h = alignHTML(); else if (ui.focus === 'reveal') h = revealHTML(); else if (ui.focus === 'use') h = useHTML(); else if (ui.focus) h = focusHTML(ui.focus);
     ui.shake = false;
     if (!h) { ov.hidden = true; fc.innerHTML = ''; return; }
     const was = ov.hidden; ov.hidden = false; fc.innerHTML = h; fc.setAttribute('aria-labelledby', 'ftitle');
@@ -397,8 +460,8 @@ function run(S) {
     }
     ui.nw = [];
   }
-  function open(id) { sfx('flip'); ui.focus = id; ui.flip = false; ui.side = 'f'; render(); }
-  function close() { ui.focus = null; ui.flip = false; ui.side = 'f'; ui.al = null; alDrag = null; render(); }
+  function open(id) { sfx('flip'); ui.focus = id; ui.flip = false; ui.side = 'f'; ui.cur = null; ui.arSel = null; render(); }
+  function close() { ui.focus = null; ui.flip = false; ui.side = 'f'; ui.al = null; alDrag = null; ui.rv = null; rvDrag = false; ui.cur = null; ui.arSel = null; render(); }
   function use(a, b) {
     ui.sel = null; ui.focus = null;
     if (a === b) return render();
@@ -409,6 +472,8 @@ function run(S) {
       sfx('lift'); ui.focus = 'align'; ui.al = { o: ov, t: ov === a ? b : a, x: s0.x ?? -24, y: s0.y ?? -14, r: s0.r || 0, done: false };
       return render();
     }
+    const rv = revOn(a, b) ? [a, b] : revOn(b, a) ? [b, a] : null;
+    if (rv) { sfx('lift'); ui.focus = 'reveal'; ui.rv = { l: rv[0], t: rv[1], x: 80, y: 55 }; return render(); }
     const f = S.uses && S.uses[a + '>' + b];
     if (f) { st.nope = 0; try { f(api); } catch (e) { console.error('Card Escape: the handler for ' + a + '>' + b + ' failed', e); } }
     else {
@@ -486,6 +551,12 @@ function run(S) {
         }
         render(); break;
       }
+      case 'arr': {
+        if (!p || p.type !== 'arrange') return;
+        if (ui.arSel == null) { ui.arSel = i; sfx('lift'); renderOv(); $(`.strip[data-i="${i}"]`)?.focus({ preventScroll: true }); }
+        else arrSwap(ui.arSel, i);
+        break;
+      }
       case 'seqReset': sfx('flip'); st.sq[ui.focus] = []; renderOv(); save(); break;
       case 'hint': { sfx('hint'); const id = ui.focus; if (!st.hs[id]) { st.hs[id] = 1; st.hn++; } ui.flip = false; render(); requestAnimationFrame(() => requestAnimationFrame(() => { ui.flip = true; $('.fl')?.classList.add('on'); })); break; }
       case 'more': { sfx('hint'); const id = ui.focus; st.hs[id] = (st.hs[id] || 0) + 1; st.hn++; ui.flip = true; render(); break; }
@@ -509,6 +580,7 @@ function run(S) {
   /* ---------- events ---------- */
   document.addEventListener('click', e => {
     const a = e.target.closest('[data-act]'); if (a) { act(a.dataset.act, a.dataset); return; }
+    const sv = e.target.closest('#srsvg'); if (sv) { const q = svgPt(sv, e); if (q) { ui.cur = null; $('#srcur') && ($('#srcur').style.display = 'none'); look(q[0], q[1]); } return; }
     if (e.target.id === 'ov' && st.on && !st.done) { close(); return; }
     const c = e.target.closest('#locs .card'); if (c) { const id = +c.dataset.id; if (ui.sel) use(ui.sel, id); else open(id); }
   });
@@ -518,6 +590,14 @@ function run(S) {
     if (e.key === 'Escape') { if (ui.sel) { ui.sel = null; render(); } else if (ui.focus) close(); return; }
     const dr = e.target.closest && e.target.closest('.drum');
     if (dr && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); dialStep(+dr.dataset.i, e.key === 'ArrowUp' ? 1 : -1); return; }
+    const mv4 = { ArrowLeft: [-4, 0], ArrowRight: [4, 0], ArrowUp: [0, -4], ArrowDown: [0, 4] }[e.key];
+    if (e.target.id === 'srsvg') {
+      if (mv4) { e.preventDefault(); const c = ui.cur || [80, 55]; ui.cur = [Math.max(0, Math.min(160, c[0] + mv4[0])), Math.max(0, Math.min(110, c[1] + mv4[1]))]; const k = $('#srcur'); k.setAttribute('cx', ui.cur[0]); k.setAttribute('cy', ui.cur[1]); k.style.display = 'inline'; return; }
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); const c = ui.cur || [80, 55]; ui.cur = c; look(c[0], c[1]); return; }
+    }
+    if (ui.focus === 'reveal' && ui.rv && mv4) { e.preventDefault(); rvMove(Math.max(0, Math.min(160, ui.rv.x + mv4[0])), Math.max(0, Math.min(110, ui.rv.y + mv4[1]))); return; }
+    const sp = e.target.closest && e.target.closest('.strip');
+    if (sp && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); const i = +sp.dataset.i, j = i + (e.key === 'ArrowLeft' ? -1 : 1); if (j >= 0 && j < document.querySelectorAll('.strip').length) arrSwap(i, j); return; }
     if (ui.focus === 'align' && ui.al && !ui.al.done) {
       const mv = { ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, -2], ArrowDown: [0, 2] }[e.key];
       if (mv) { e.preventDefault(); ui.al.x += mv[0]; ui.al.y += mv[1]; alPlace(); return; }
@@ -546,6 +626,31 @@ function run(S) {
     e.preventDefault(); wheelAcc += e.deltaMode ? e.deltaY * 30 : e.deltaY;
     while (Math.abs(wheelAcc) >= 40) { const s = Math.sign(wheelAcc); dialStep(+d.dataset.i, s); wheelAcc -= s * 40; }
   }, { passive: false });
+  /* the light in a reveal view follows the mouse, or a finger dragged across the card */
+  document.addEventListener('pointerdown', e => {
+    const sv = e.target.closest && e.target.closest('#rvsvg'); if (!sv) return;
+    e.preventDefault(); rvDrag = true; try { sv.setPointerCapture(e.pointerId); } catch (x) {}
+    const q = svgPt(sv, e); if (q) rvMove(...q);
+  });
+  addEventListener('pointermove', e => {
+    if (ui.focus !== 'reveal') return; const sv = $('#rvsvg'); if (!sv) return;
+    if (rvDrag || (e.pointerType === 'mouse' && sv.contains(e.target))) { const q = svgPt(sv, e); if (q) rvMove(...q); }
+  });
+  /* dragging one strip onto another swaps them */
+  let arDrag = null;
+  document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('.strip'); if (b) arDrag = { i: +b.dataset.i, x: e.clientX, y: e.clientY, el: b }; });
+  addEventListener('pointermove', e => {
+    if (!arDrag) return;
+    if (Math.hypot(e.clientX - arDrag.x, e.clientY - arDrag.y) > 10) { arDrag.moved = true; arDrag.el.classList.add('drag'); }
+    if (arDrag.moved) { arDrag.el.style.transform = `translate(${e.clientX - arDrag.x}px,${e.clientY - arDrag.y}px)`; const t = document.elementsFromPoint(e.clientX, e.clientY).find(x => x.classList.contains('strip') && x !== arDrag.el); document.querySelectorAll('.strip.tgt').forEach(x => x !== t && x.classList.remove('tgt')); t?.classList.add('tgt'); }
+  });
+  addEventListener('pointerup', e => {
+    const d = arDrag; arDrag = null; rvDrag = false; if (!d || !d.moved) return;
+    d.el.style.transform = ''; d.el.classList.remove('drag');
+    const t = document.elementsFromPoint(e.clientX, e.clientY).find(x => x.classList.contains('strip') && x !== d.el);
+    document.querySelectorAll('.strip.tgt').forEach(x => x.classList.remove('tgt'));
+    if (t) { ui.arSel = null; arrSwap(d.i, +t.dataset.i); } else renderOv();
+  });
   let drag = null;
   $('#hand').addEventListener('pointerdown', e => { const c = e.target.closest('.card'); if (!c || e.button > 0) return; drag = { id: +c.dataset.id, x: e.clientX, y: e.clientY, el: c, g: null, ov: null }; });
   document.addEventListener('pointerdown', e => {
@@ -569,8 +674,8 @@ function run(S) {
     if (drag.ov !== tid) { drag.ov?.classList.remove('over'); tid?.classList.add('over'); drag.ov = tid; }
     const lab = $('#dlab'), a = C[drag.id], b = tid && C[+tid.dataset.id];
     lab.hidden = false; lab.classList.toggle('on', !!b);
-    const lay = b && a.overlay && a.overlay.on === +tid.dataset.id;
-    lab.textContent = b ? `${lay ? 'Lay' : 'Use'} ${a.t} ${lay ? 'over' : 'on'} ${b.t}` : 'Drop it on a card';
+    const lay = b && a.overlay && a.overlay.on === +tid.dataset.id, shine = b && revOn(drag.id, +tid.dataset.id);
+    lab.textContent = b ? `${lay ? 'Lay' : shine ? 'Shine' : 'Use'} ${a.t} ${lay ? 'over' : 'on'} ${b.t}` : 'Drop it on a card';
     lab.style.left = e.clientX + 'px'; lab.style.top = e.clientY - 18 + 'px';
   }, { passive: false });
   /* the card under the pointer, or failing that the nearest one within 28px */
