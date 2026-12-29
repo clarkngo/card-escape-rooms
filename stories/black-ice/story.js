@@ -15,6 +15,15 @@ const scanlines = () => rep(28, i => `<path d="M0 ${i * 4}h160" stroke="#fff" st
 const DOTS = [[64, 40], [96, 48], [76, 72]];
 const print = () => rep(7, i => `<ellipse cx="80" cy="56" rx="${6 + i * 4}" ry="${8 + i * 5}" fill="none" stroke="${MAG}" stroke-width="1.4" opacity=".9"/>`) + `<path d="M56 36c12-10 36-10 48 4" stroke="${MAG}" stroke-width="1.4" fill="none"/>` + DOTS.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="${MAG}"/>`).join('') + `<rect x="44" y="18" width="72" height="80" rx="10" fill="${MAG}" opacity=".08" stroke="${MAG}" stroke-width=".8"/><text x="80" y="94" font-size="5" text-anchor="middle" fill="${MAG}" ${MONO}>LIFT · M.O-L · R.INDEX</text>`;
 
+/* the loop footage: one frame of the empty closet. The junction box shows it cut into scrambled strips. */
+const feed = () => `<rect width="160" height="110" fill="#0d1226"/>` + scanlines() +
+  rep(3, i => `<rect x="${8 + i * 22}" y="20" width="18" height="76" fill="${DSTEEL}" stroke="${STEEL}"/>` + rep(7, j => `<circle cx="${17 + i * 22}" cy="${28 + j * 10}" r="1.4" fill="${(i + j) % 3 ? LIME : NEON}"/>`)) +
+  `<rect x="82" y="30" width="34" height="66" fill="${STEEL}"/><rect x="86" y="34" width="26" height="58" fill="#2a2f44"/><circle cx="108" cy="64" r="1.6" fill="${AMBER}"/>` +
+  `<circle cx="138" cy="36" r="11" fill="${WH}" opacity=".85"/><path d="M138 36v-7M138 36l5 3" stroke="${BG}" stroke-width="1.6"/>` +
+  `<path d="M0 96h160" stroke="${NEON}" stroke-width="1" opacity=".5"/><rect x="4" y="4" width="152" height="11" fill="#000" opacity=".5"/>` +
+  `<text x="8" y="12.5" font-size="7.5" fill="${NEON}" ${MONO}>CAM 88-B  ·  SERVER CLOSET  ·  LOOP</text>` +
+  `<text x="80" y="106" font-size="6" text-anchor="middle" fill="${MAG}" ${MONO}>● REC   23:41:07</text>`;
+
 const A = {
   hatch: s => `<rect width="160" height="110" fill="${DSTEEL}"/>` + scanlines() + `<rect x="40" y="10" width="80" height="90" rx="4" fill="${STEEL}"/><rect x="46" y="16" width="68" height="78" fill="${s.f.up ? BG : '#2a2f44'}"/>` + (s.f.up ? rep(8, i => `<path d="M52 ${22 + i * 9}h56" stroke="${NEON}" stroke-width="1" opacity=".5"/>`) : `<path d="M46 16l68 78M114 16l-68 78" stroke="${AMBER}" stroke-width="3" opacity=".7"/>`) + `<rect x="124" y="44" width="20" height="26" rx="2" fill="${BG}"/>` + rep(9, i => `<rect x="${127 + (i % 3) * 5.5}" y="${48 + (i / 3 | 0) * 6}" width="4" height="4" fill="${NEON}" opacity=".6"/>`) + `<text x="80" y="106" font-size="5" text-anchor="middle" fill="${WH}" ${MONO}>MAINT · FLOOR 88 → 91</text>`,
   rack: s => `<rect width="160" height="110" fill="${BG}"/><rect x="30" y="6" width="100" height="98" fill="${DSTEEL}"/>` + rep(9, i => `<rect x="36" y="${12 + i * 10}" width="88" height="7" fill="${STEEL}"/>` + rep(6, j => `<circle cx="${42 + j * 6}" cy="${15.5 + i * 10}" r="1.2" fill="${(i + j) % 3 ? LIME : s.f.bypass ? NEON : MAG}"/>`)) + (s.f.jack ? `<path d="M124 50c14 0 20 20 30 30" stroke="${NEON}" stroke-width="2" fill="none"/>` : ''),
@@ -40,6 +49,7 @@ SFX.zip = () => noise(0, 1.4, .25, 1200, 2, 'bandpass', 4000);
 
 CardEscape.run({
   id: 'black-ice',
+  saveVersion: 2,
   title: 'Black Ice',
   tagline: 'An escape room played with cards',
   logo: '<svg viewBox="0 0 64 56" aria-hidden="true"><path d="M22 4h20l10 48-20 4-20-4z" fill="#00f0ff" opacity=".25" stroke="#00f0ff"/><path d="M28 18h8l4 22-8 4-8-4z" fill="#ff2a6d"/></svg>',
@@ -71,7 +81,7 @@ CardEscape.run({
     2: { k: 'loc', t: 'Maintenance hatch', art: A.hatch, d: s => s.f.up ? 'Open. The shaft climbs to the penthouse.' : 'A service hatch up to floor 91, with a four-digit keypad. The drone’s camera points straight at it.', chip: s => s.f.up ? ['ok', 'Open'] : ['', 'Locked'] },
     3: { k: 'loc', t: 'Server rack', art: A.rack, d: s => s.f.jack ? 'You are jacked in. The exec’s personal data is open to you.' : 'The building’s private servers. Jack in while the cameras are watching, and the black ice will fry you.', chip: s => s.f.jack && ['ok', 'Jacked in'] },
     4: { k: 'loc', t: 'Security drone', art: A.drone, d: s => s.f.drone ? 'A dead drone on the floor, smoking slightly.' : 'A hovering drone with a red eye, sweeping the closet on a loop.', chip: s => s.f.drone ? ['ok', 'Down'] : ['', 'Patrolling'] },
-    5: { k: 'loc', t: 'Junction box', art: A.junction, d: s => s.f.bypass ? 'The cameras are looping old footage of an empty room.' : 'The camera feeds run through here. Reroute them and they will loop.', chip: s => s.f.bypass ? ['ok', 'Looping'] : ['', 'Live'] },
+    5: { k: 'loc', t: 'Junction box', art: A.junction, d: s => s.f.bypass ? 'The cameras are looping old footage of an empty room.' : 'The camera feeds run through here. A loop of old footage is ready to play, but its frame is scrambled.', chip: s => s.f.bypass ? ['ok', 'Looping'] : ['', 'Live'] },
     6: { k: 'item', t: 'EMP spike', art: A.emp, d: 'An overcharged capacitor pulled from the junction box. Single use, very short range.' },
     7: { k: 'clue', t: 'Exec’s calendar', art: A.calendar, d: 'Mira Okafor-Lund’s schedule for tonight, pulled from the servers. There is a second page.', back: { art: A.calendarBack, d: 'Her personal reminders.' } },
     8: { k: 'item', t: 'Lifted print', art: A.film, d: 'Her right index fingerprint, lifted on a strip of film. Lay it on a scanner.',
@@ -83,7 +93,7 @@ CardEscape.run({
   },
 
   panels: {
-    5: s => ({ type: 'pipes', done: !!s.f.bypass, okSound: 'access', base: [12, 5, 6, 3, 10, 12, 9, 10, 3], start: [2, 1, 3, 1, 3, 2, 1, 1, 3], inlet: [0, 8], outlet: [8, 2], prompt: 'Reroute the camera feed from the input on the left through the loop box on the right.', donePrompt: 'The feed loops.', ok: g => { g.f.bypass = 1; g.deal([6]); g.say('The cameras loop to an empty room. A spare capacitor pops loose: overload it and it makes a nice EMP spike.'); } }),
+    5: s => !s.f.bypass && { type: 'arrange', art: feed, strips: 4, start: [2, 0, 3, 1], okSound: 'access', prompt: 'The loop footage is scrambled. Put the frame back together, so the cameras show a believable empty room.', ok: g => { g.f.bypass = 1; g.deal([6]); g.say('The cameras loop to an empty room. A spare capacitor pops loose: overload it and it makes a nice EMP spike.'); } },
     3: s => !s.f.jack && { type: 'button', label: 'Jack in', run: g => {
       if (!g.f.bypass) { g.sfx('zap'); return g.miss('Black ice. The security AI sees you on camera and bites. Loop the cameras first.'); }
       g.sfx('glitch'); g.f.jack = 1; g.deal([7]); g.say('You slide past the ice. Her calendar is right there, with a second, personal page.');
@@ -106,7 +116,7 @@ CardEscape.run({
   },
 
   hints: {
-    5: ['Reroute the feed so it runs from the left input to the right output.'],
+    5: ['Put the strips of the loop frame back in order. Tap two to swap them.', 'The caption runs along the top; the racks are on the left, the door and clock on the right.'],
     3: ['Loop the cameras before you jack in.'],
     4: ['The junction box gives you something that kills drones.', 'Use the EMP spike on the drone.'],
     2: ['The calendar has a second page. Turn it over.', 'She uses her mother’s birthday as a door code: month then day.', 'The code is 1106.'],

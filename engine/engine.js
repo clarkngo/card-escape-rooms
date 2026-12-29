@@ -205,7 +205,7 @@ function run(S) {
 <div id="ov" class="ov" hidden><div id="fc" class="fc" tabindex="-1" role="dialog" aria-modal="true"></div></div>`;
 
   /* ---------- state ---------- */
-  const st0 = () => ({ v: 1, on: false, sc: S.start.scene || SK[0], hand: [...(S.start.hand || [])], dealt: [...S.start.dealt], f: {}, lk: {}, pz: {}, sq: {}, rot: {}, al: {}, sr: {}, srw: {}, ar: {}, rv: {}, tried: false, nope: 0, mis: 0, hn: 0, hs: {}, ch: {}, el: 0, done: false, msg: S.start.msg || 'Tap a card to look closer.' });
+  const st0 = () => ({ v: 1, sv: S.saveVersion || 1, on: false, sc: S.start.scene || SK[0], hand: [...(S.start.hand || [])], dealt: [...S.start.dealt], f: {}, lk: {}, pz: {}, sq: {}, rot: {}, al: {}, sr: {}, srw: {}, ar: {}, rv: {}, tried: false, nope: 0, mis: 0, hn: 0, hs: {}, ch: {}, el: 0, done: false, msg: S.start.msg || 'Tap a card to look closer.' });
   let st = st0(), t0 = performance.now();
   const ui = { pf: null, focus: null, sel: null, flip: false, nw: [], shake: false, side: 'f', al: null, rv: null, cur: null, arSel: null };
 
@@ -708,7 +708,8 @@ function run(S) {
   function tick() { $('#time').textContent = fmt(elapsed()); }
   function save() { try { localStorage.setItem(KEY, JSON.stringify({ ...st, el: elapsed() })); } catch (e) {} }
   let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
-  st = saved && saved.v === 1 ? { ...st0(), ...saved } : st0(); t0 = performance.now();
+  /* a story whose puzzles changed sets a higher saveVersion, so old saves start fresh instead of breaking */
+  st = saved && saved.v === 1 && (saved.sv || 1) === (S.saveVersion || 1) ? { ...st0(), ...saved } : st0(); t0 = performance.now();
   setMute(muted); setAmb(ambOn);
   render();
   setInterval(tick, 1000);

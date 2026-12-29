@@ -31,7 +31,7 @@ const A = {
   pack: s => `<rect width="160" height="110" fill="${JUNGLE}"/>` + rain() + (s.f.fence ? `<path d="M0 60h160" stroke="${YEL}" stroke-width="2"/>` + rep(8, i => `<path d="M${i * 22 + 6} 40v40" stroke="${CONC}" stroke-width="2"/>`) + raptor(50, 70, .7, '#5a4630') + raptor(110, 74, .7, '#5a4630') : s.f.fed ? raptor(120, 70, .6) + raptor(140, 74, .5) : raptor(40, 66, .9) + raptor(90, 74, 1) + raptor(130, 62, .7)) + ferns(),
   hopper: s => `<rect width="160" height="110" fill="${JUNGLE}"/>` + rain() + `<rect x="50" y="14" width="60" height="50" fill="${CONC}"/><path d="M50 64l20 20h20l20-20z" fill="${DCONC}"/><rect x="72" y="84" width="16" height="8" fill="${s.f.fed ? RED : DCONC}"/><text x="80" y="42" font-size="8" text-anchor="middle" fill="${INK}" ${F}>FEED · PEN 3</text><rect x="116" y="30" width="16" height="20" fill="${INK}"/><circle cx="124" cy="40" r="4" fill="${s.f.fed ? '#333' : RED}"/>` + ferns(),
   shed: s => `<rect width="160" height="110" fill="${JUNGLE}"/>` + rain(20) + `<path d="M30 40l50-24 50 24v60H30z" fill="${DCONC}"/><rect x="62" y="56" width="36" height="44" fill="${s.f.power ? YEL : INK}" opacity="${s.f.power ? .8 : 1}"/><path d="M80 62l-8 16h8l-4 14 12-20h-8z" fill="${s.f.power ? INK : YEL}"/><text x="80" y="38" font-size="7" text-anchor="middle" fill="${YEL}" ${F}>FENCE POWER</text>`,
-  dock: s => `<rect width="160" height="110" fill="${NIGHT}"/>` + rain() + `<rect y="70" width="160" height="40" fill="#1a2a3a"/><path d="M0 70h90v8H0z" fill="${MUD}"/><path d="M100 66l40-4 10 10-46 4z" fill="${PAPER}"/><rect x="112" y="54" width="18" height="10" fill="${PAPER}"/><circle cx="140" cy="58" r="2" fill="${YEL}"/>` + (s.f.straggler && !s.f.down ? raptor(50, 56, .8) : s.f.down ? `<path d="M30 66c10-6 30-6 40 0" stroke="${RAPTOR}" stroke-width="8" stroke-linecap="round"/>` : ''),
+  dock: s => `<rect width="160" height="110" fill="${NIGHT}"/>` + rain() + `<rect y="70" width="160" height="40" fill="#1a2a3a"/><path d="M0 70h90v8H0z" fill="${MUD}"/><path d="M100 66l40-4 10 10-46 4z" fill="${PAPER}"/><rect x="112" y="54" width="18" height="10" fill="${PAPER}"/><circle cx="140" cy="58" r="2" fill="${YEL}"/>` + (s.f.straggler && !s.f.down ? raptor(50, 56, .8) + (s.f.spotted ? '' : rep(8, i => `<path d="M${2 + i * 11} 82c2-24 8-36 20-46-5 12-7 30-5 46z" fill="${i % 2 ? LEAF : DLEAF}"/>`) + `<circle cx="69" cy="48" r="1.5" fill="${YEL}"/>`) : s.f.down ? `<path d="M30 66c10-6 30-6 40 0" stroke="${RAPTOR}" stroke-width="8" stroke-linecap="round"/>` : ''),
   cover: () => `<rect width="160" height="110" fill="${NIGHT}"/>` + rain(40) + `<path d="M0 90c30-10 60-4 80-12s50-10 80-2v34H0z" fill="${DLEAF}"/><path d="M40 20h80v10H40z" fill="${YEL}"/><text x="80" y="28" font-size="7" text-anchor="middle" fill="${INK}" ${F}>VERDANCE ISLAND</text><path d="M44 30v50M116 30v50" stroke="${CONC}" stroke-width="5"/>` + raptor(82, 66, .9) + ferns(),
   out: () => `<rect width="160" height="110" fill="#2a3a4a"/><circle cx="130" cy="24" r="10" fill="#f2e6c0" opacity=".8"/><rect y="66" width="160" height="44" fill="#1a2a3a"/><path d="M40 62l50-4 12 10-56 4z" fill="${PAPER}"/><rect x="56" y="50" width="22" height="10" fill="${PAPER}"/><path d="M110 66c10-20 30-24 50-20v20z" fill="${DLEAF}"/>`
 };
@@ -47,6 +47,7 @@ SFX.horn = () => tone(110, 0, 1.6, 'sawtooth', .06);
 
 CardEscape.run({
   id: 'storm-season',
+  saveVersion: 2,
   title: 'Storm Season',
   tagline: 'An escape room played with cards',
   logo: '<svg viewBox="0 0 64 56" aria-hidden="true"><path d="M6 36c8-6 20-8 30-4l8-6c4-2 10 0 12 4l-6 4h-6l-6 8c-2 6-8 8-14 8l-4 6H14l4-8c-6-2-10-6-12-12z" fill="#f2c230"/><path d="M6 36l-6 2 6 2z" fill="#f2c230"/></svg>',
@@ -90,7 +91,7 @@ CardEscape.run({
     10: { k: 'loc', t: 'The pack', art: A.pack, d: s => s.f.fence ? 'Shut in the feed pen behind a humming fence. Four of them. Four?' : s.f.fed ? 'In the feed pen, tearing at the meat. The gate is open and the fence is dead.' : 'Five Utahraptors in the ferns by the road, heads up, listening. Between you and everything.', chip: s => s.f.fence ? ['ok', 'Penned'] : s.f.fed ? ['', 'Feeding'] : ['', 'Hunting'] },
     11: { k: 'loc', t: 'Feed hopper', art: A.hopper, d: s => s.f.fed ? 'Empty. The pack is in pen 3.' : 'The pen 3 feed hopper. A manual release lever, painted red.', chip: s => s.f.fed && ['ok', 'Released'] },
     12: { k: 'loc', t: 'Power shed', art: A.shed, d: s => s.f.power ? 'The fences are live.' : 'The backup generator for the paddock fences. The cables inside have been shaken loose.', chip: s => s.f.power ? ['ok', 'Live'] : ['', 'Dead'] },
-    13: { k: 'loc', t: 'Dock road', art: A.dock, d: s => s.f.down ? 'The straggler is asleep in the mud. The boat’s lights are on.' : s.f.straggler ? 'The fifth raptor, crouched on the dock road, between you and the boat.' : 'The road to the dock. The last boat, lights on, engine running.', chip: s => s.f.down ? ['ok', 'Clear'] : s.f.straggler ? ['', 'Blocked'] : null }
+    13: { k: 'loc', t: 'Dock road', art: A.dock, d: s => s.f.down ? 'The straggler is asleep in the mud. The boat’s lights are on.' : s.f.straggler ? (s.f.spotted ? 'The fifth raptor, crouched by the dock road, between you and the boat.' : 'Somewhere in the ferns by the dock road, the fifth raptor is hooting softly. You can’t see it. Yet.') : 'The road to the dock. The last boat, lights on, engine running.', chip: s => s.f.down ? ['ok', 'Clear'] : s.f.straggler ? ['', 'Blocked'] : null }
   },
 
   panels: {
@@ -99,7 +100,7 @@ CardEscape.run({
     4: s => s.f.safe ? !s.f.darts && { type: 'button', label: 'Take the darts', run: g => { g.f.darts = 1; g.deal([9]); g.say('Three darts. The keeper’s notes say one at a time.'); } } : { type: 'code', chars: 'digits', answer: '0417', prompt: 'Patient ID digits.', fail: 'The safe beeps loudly. Outside, the hooting stops, listening.', ok: g => { g.sfx('click'); g.f.safe = 1; g.say('The safe clicks open.'); } },
     11: s => !s.f.fed && { type: 'button', label: 'Pull the release', run: g => { g.sfx('hoot'); g.f.fed = 1; g.say('Meat thunders down into pen 3. Five heads turn at once, and the pack streams past you into the pen, close enough to smell.'); } },
     12: s => s.f.fed ? { type: 'pipes', done: !!s.f.power, okSound: 'hum', base: [5, 6, 9, 6, 9, 3, 9, 12, 10], start: [2, 1, 3, 1, 2, 1, 3, 2, 1], inlet: [6, 8], outlet: [2, 1], prompt: 'Reconnect the cables from the generator (bottom left) to the fence line (top right).', donePrompt: 'The fences hum.', ok: g => { g.f.power = 1; g.f.fence = 1; g.f.straggler = 1; g.say('The generator catches and the pen 3 gate slams shut. Four raptors inside. Four. Down on the dock road, something hoots.'); } } : { type: 'button', label: 'Run to the shed', run: g => { g.sfx('screech'); g.miss('Five heads come up out of the ferns. You are back inside the station door before you know you moved.'); } },
-    13: s => !s.done && { type: 'button', label: s.f.down ? 'Run for the boat' : 'Go down to the dock', run: g => {
+    13: s => s.f.straggler && !s.f.spotted && !s.f.down ? { type: 'search', prompt: 'Find the fifth raptor before it finds you.', spots: [{ x: 69, y: 48, r: 9, sfx: 'hoot' }], tries: 3, nothing: 'Just ferns, dripping.', fail: 'A frond moves behind you. You spin round: nothing. Your heart takes a while to slow down.', ok: g => { g.f.spotted = 1; g.say('There: one yellow eye in the ferns, not blinking. The fifth raptor, crouched and watching the boat.'); } } : !s.done && { type: 'button', label: s.f.down ? 'Run for the boat' : 'Go down to the dock', run: g => {
       if (!g.f.fence) { g.sfx('screech'); return g.miss('The pack is still loose. You get ten steps before the hooting starts behind you, and you run back.'); }
       if (!g.f.down) { g.sfx('screech'); return g.miss('The fifth raptor rises out of the mud and you scramble back. It needs to sleep first.'); }
       g.sfx('horn'); g.win();
@@ -113,6 +114,7 @@ CardEscape.run({
     '8>13': g => {
       if (!g.f.straggler) { g.sfx('nope'); return g.say('There is nothing on the dock road to shoot. Yet.'); }
       if (!g.f.loaded) { g.sfx('nope'); return g.say('The rifle is empty.'); }
+      if (!g.f.spotted) { g.sfx('nope'); return g.say('You can hear it, but you can’t see it. Find it first.'); }
       g.sfx('dart'); g.f.down = 1; g.f.loaded = 0; g.drop(8); g.say('Thwip. The straggler spins, takes two steps toward you, and folds into the mud, asleep.');
     }
   },
@@ -124,7 +126,7 @@ CardEscape.run({
     2: ['Use the crank handle on the station door.'],
     11: ['The keeper’s notes say the pack comes running for the feed hopper.', 'Pull the hopper release.'],
     12: ['Only go to the shed once the pack is feeding. Then reconnect the cables from bottom left to top right.'],
-    13: ['Load the dart rifle with the darts. Save the dart for the one raptor on its own.', 'Shoot the straggler on the dock road, then run for the boat.']
+    13: ['Once the fence is live, search the dock road for the fifth raptor: look for an eye in the ferns.', 'Load the dart rifle with the darts. Save the dart for the one raptor on its own.', 'Shoot the straggler on the dock road, then run for the boat.']
   },
   solved: { 5: s => s.f.bench, 3: s => s.f.chart, 4: s => s.f.darts, 2: s => s.f.door, 11: s => s.f.fed, 12: s => s.f.power, 13: s => s.done },
 
