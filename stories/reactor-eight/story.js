@@ -21,9 +21,10 @@ const plant = () => `<rect width="160" height="110" fill="#1a2024"/>` + rep(8, i
 const lines = (rows, x, y0, dy, size, fill = INK, extra = '') => rows.map((t, i) => `<text x="${x}" y="${y0 + i * dy}" font-size="${size}" fill="${fill}" ${S} ${extra}>${t}</text>`).join('');
 const orb = (x, y, c, r = 7) => `<circle cx="${x}" cy="${y}" r="${r * 1.8}" fill="${c}" opacity=".18"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x - r * .35}" cy="${y - r * .35}" r="${r * .3}" fill="#fff" opacity=".7"/>`;
 const lumen = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><circle r="8" fill="none" stroke="${WARN}" stroke-width="1.6"/><ellipse rx="5" ry="3" fill="${WARN}"/><circle r="1.6" fill="${INK}"/>` + rep(8, i => `<path d="M0-10v-3" stroke="${WARN}" stroke-width="1.2" transform="rotate(${i * 45})"/>`) + `</g>`;
+/* Bram's drop box, half behind the drain pipe on the third pillar: only a light shows it */
+const drain = `<path d="M104 30v58q0 4 4 4h2" stroke="#4a5660" stroke-width="4" fill="none"/><path d="M104 30v58q0 4 4 4h2" stroke="#6a7680" stroke-width="1" fill="none"/>`;
+const hidden = () => `<rect x="107" y="80" width="12" height="11" rx="1" fill="#4a5660" stroke="#b05a30"/><path d="M113 84q-2-2-3 0M113 84q2-2 3 0M113 84v4" stroke="${VEIN}" stroke-width=".8" fill="none"/>` + drain;
 const slotted = f => ['sleep', 'spark', 'frost'].filter(k => f[k]);
-/* the drop box keypad: four of the keys are coloured */
-const KEYS = [[1, '#3a7aff'], [2], [3], [4, '#3ac46a'], [5], [6], [7, RED], [8], [9, WARN], [0]];
 /* the Warden's cycle, as its display shows it */
 const PHASES = [['shield', 'SHIELD UP'], ['tail', 'TAIL RAISED'], ['vents', 'VENTS HOT'], ['open', 'CORE OPEN']];
 const phaseIcon = (k, x, y, c = VEIN) => k === 'shield' ? `<path d="M${x} ${y - 7}l6 3.5v7l-6 3.5-6-3.5v-7z" fill="none" stroke="${c}" stroke-width="1.4"/>` :
@@ -43,9 +44,13 @@ const A = {
     (s.f.guard ? `<path d="M54 56h4M62 56h4M56 62q4 2 8 0" stroke="${INK}" stroke-width="1"/><text x="76" y="40" font-size="7" fill="${ORB.sleep[0]}" ${S} font-style="italic">zzz</text>` : `<circle cx="56" cy="55" r="1.4" fill="${INK}"/><circle cx="64" cy="55" r="1.4" fill="${INK}"/><path d="M56 62h8" stroke="${INK}" stroke-width="1"/>`) +
     (s.f.card ? '' : `<path d="M60 68v8" stroke="${WARN}" stroke-width=".8"/><rect x="55" y="76" width="10" height="7" rx="1" fill="${PAPER}"/><rect x="55" y="76" width="10" height="2" fill="${WARN}"/>`) +
     lumen(60, 78, .45),
-  dropbox: s => under() + `<path d="M60 20v74" stroke="${RUST}" stroke-width="10"/><rect x="40" y="36" width="80" height="54" rx="3" fill="#3a4448" stroke="${RUST}" stroke-width="2"/>` +
-    `<path d="M48 44q8-6 16 0q-8 2-16 0zM56 44v10" stroke="${DVEIN}" stroke-width="1.4" fill="${DVEIN}"/><text x="56" y="62" font-size="4" text-anchor="middle" fill="${VEIN}" ${D}>ROOT</text>` +
-    (s.f.box ? `<rect x="74" y="42" width="40" height="42" fill="#12161a"/>` : rep(10, i => { const k = KEYS[i], x = i === 9 ? 88 : 76 + (i % 3) * 12, y = i === 9 ? 78 : 42 + Math.floor(i / 3) * 12; return `<rect x="${x}" y="${y}" width="10" height="10" rx="1.6" fill="${k[1] || '#8a949e'}"/><text x="${x + 5}" y="${y + 7.4}" font-size="6" text-anchor="middle" fill="${INK}" ${S} font-weight="700">${k[0]}</text>`; })),
+  torch: () => `<rect width="160" height="110" fill="#1a1e22"/><path d="M18 70q62-46 124 0" stroke="#3a4448" stroke-width="8" fill="none"/><rect x="62" y="34" width="36" height="22" rx="5" fill="${STEEL}" stroke="#8a949e"/><circle cx="80" cy="45" r="8" fill="#fff4c0"/><circle cx="80" cy="45" r="16" fill="#fff4c0" opacity=".15"/><text x="80" y="98" font-size="7" text-anchor="middle" fill="#fff4c0" ${D}>HEAD TORCH</text>`,
+  dropbox: s => under() + rep(4, i => `<rect x="${14 + i * 40}" y="30" width="12" height="64" fill="${RUST}" opacity="${.7 + (i % 2) * .15}"/><path d="M${14 + i * 40} 40h12M${14 + i * 40} 60h12M${14 + i * 40} 80h12" stroke="#5a2e1a" stroke-width=".8"/>`) +
+    `<ellipse cx="40" cy="98" rx="18" ry="2.4" fill="#2a4a5a" opacity=".6"/><ellipse cx="124" cy="99" rx="14" ry="2" fill="#2a4a5a" opacity=".6"/>` +
+    `<rect x="62" y="80" width="12" height="11" rx="1" fill="#5a646e" stroke="#2e363e"/><path d="M68 82l-2 4h3l-2 4" stroke="${WARN}" stroke-width=".8" fill="none"/>` +
+    `<rect x="140" y="83" width="13" height="9" rx="1" fill="#6a3a22" stroke="#3a1e12"/><path d="M142 86h9" stroke="#3a1e12" stroke-width=".6"/>` +
+    (s.f.box ? `<rect x="107" y="79" width="12" height="12" rx="1" fill="#12161a" stroke="${RUST}"/>` : '') + drain +
+    rep(4, i => `<text x="${20 + i * 40}" y="104" font-size="4.4" text-anchor="middle" fill="${STEEL}" ${S}>${['P1', 'P2', 'P3', 'P4'][i]}</text>`),
   cuff: s => `<rect width="160" height="110" fill="#1a1e22"/><path d="M30 76q50 30 100 0V40q-50 30-100 0z" fill="${STEEL}" stroke="#8a949e" stroke-width="1.4"/><path d="M30 40q50-26 100 0" stroke="#8a949e" stroke-width="1.4" fill="none"/>` +
     `<path d="M62 64h36" stroke="${VEIN}" stroke-width="2.4" stroke-dasharray="3 2"/>` +
     [0, 1].map(i => { const k = slotted(s.f)[i], x = 56 + i * 48; return `<circle cx="${x}" cy="64" r="10" fill="${INK}" stroke="#8a949e" stroke-width="1.4"/>` + (k ? orb(x, 64, ORB[k][0], 7) : ''); }).join('') +
@@ -57,9 +62,9 @@ const A = {
   mission: () => `<rect width="160" height="110" fill="${PAPER}"/><path d="M0 0h160v16H0z" fill="${DVEIN}"/><text x="10" y="11.4" font-size="6.4" fill="#fff" ${D}>OPERATION QUIET</text>` +
     lines(['Shut Reactor Eight down from the inside.', 'No charges. Nobody under the plate gets hurt.', '1 · Drop box under the bridge: your orbs.', '2 · Put the guard to sleep. Short the gate.', '3 · Control room, then the core.', '4 · Override the console, send the light home.'], 10, 28, 11, 5.6) +
     `<text x="150" y="104" font-size="5" text-anchor="end" fill="${DVEIN}" ${S}>(over)</text>`,
-  missionBack: () => `<rect width="160" height="110" fill="${PAPER}"/><text x="80" y="22" font-size="7" text-anchor="middle" fill="${INK}" ${D}>DROP BOX</text>` +
-    ['#3ac46a', RED, '#3a7aff', WARN].map((c, i) => `<circle cx="${41 + i * 26}" cy="52" r="9" fill="${c}" stroke="${INK}" stroke-width=".8"/>`).join('') +
-    `<path d="M30 70h100" stroke="${INK}" stroke-width=".6"/><text x="80" y="84" font-size="6" text-anchor="middle" fill="${INK}" ${S} font-style="italic">Lumen never thinks to read the colours. — B.</text>`,
+  missionBack: () => `<rect width="160" height="110" fill="${PAPER}"/><text x="80" y="18" font-size="7" text-anchor="middle" fill="${INK}" ${D}>DROP BOX</text>` +
+    rep(4, i => `<path d="M${36 + i * 26} 28v34" stroke="${INK}" stroke-width="3"/>`) + `<path d="M28 62h112" stroke="${INK}" stroke-width=".8"/><path d="M88 54l6 6M94 54l-6 6" stroke="${RED}" stroke-width="1.6"/><path d="M98 50q-2-3-4 0M98 50q2-3 4 0M98 50v5" stroke="#1e7a4a" stroke-width="1" fill="none"/>` +
+    `<text x="80" y="78" font-size="6" text-anchor="middle" fill="${INK}" ${S} font-style="italic">Third pillar, down low, behind the drain.</text><text x="80" y="90" font-size="6" text-anchor="middle" fill="${INK}" ${S} font-style="italic">Look for the root. — B.</text>`,
   sleep: () => `<rect width="160" height="110" fill="#1a1428"/>` + orb(80, 50, ORB.sleep[0], 20) + `<text x="80" y="98" font-size="7" text-anchor="middle" fill="${ORB.sleep[0]}" ${D}>SLEEP</text>`,
   spark: () => `<rect width="160" height="110" fill="#22200e"/>` + orb(80, 50, ORB.spark[0], 20) + `<path d="M76 36l-6 14h8l-4 14 12-18h-8l4-10z" fill="#fff" opacity=".8"/><text x="80" y="98" font-size="7" text-anchor="middle" fill="${ORB.spark[0]}" ${D}>SPARK</text>`,
   frost: () => `<rect width="160" height="110" fill="#0e1e2a"/>` + orb(80, 50, ORB.frost[0], 20) + rep(3, i => `<path d="M80 38v24M69.6 44l20.8 12M69.6 56l20.8-12" stroke="#fff" stroke-width="1.2" opacity=".7" transform="rotate(${i * 20} 80 50)"/>`) + `<text x="80" y="98" font-size="7" text-anchor="middle" fill="${ORB.frost[0]}" ${D}>FROST</text>`,
@@ -104,7 +109,7 @@ const A = {
 };
 
 /* Nadia on comms: a nudge toward the next thing to do */
-const nudge = f => !f.box ? 'Nadia: “Drop box first, under the rail bridge. Bram left the code on the back of your mission card. Colours, not numbers.”' :
+const nudge = f => !f.box ? 'Nadia: “Drop box first, under the rail bridge. Bram drew you a map on the back of your mission card. You’ll need your torch.”' :
   !f.guard ? 'Nadia: “Slot Sleep in the cuff and use the cuff on the guard. Quietly.”' :
   !f.card ? 'Nadia: “He’s out. His keycard is clipped to his chest. Borrow it.”' :
   !f.gate ? 'Nadia: “The gate reader runs on fence power. Spark in the cuff, cuff on the gate.”' :
@@ -134,6 +139,7 @@ CardEscape.run({
   title: 'Reactor Eight',
   tagline: 'An eco-sabotage mission played with cards',
   logo: '<svg viewBox="0 0 64 56" aria-hidden="true"><circle cx="32" cy="28" r="20" fill="#0e1418" stroke="#6aff9a" stroke-width="3"/><path d="M32 12c-8 10-8 22 0 32 8-10 8-22 0-32z" fill="#6aff9a"/><path d="M32 16v26" stroke="#0e1418" stroke-width="1.6"/></svg>',
+  saveVersion: 2,
   mistakeWord: 'alarms',
   mistakeNoun: 'tripped',
   ratingName: 'orbs',
@@ -154,7 +160,7 @@ CardEscape.run({
     { id: 'low', type: 'drone', notes: [41.2], wave: 'sine', gain: .025 }
   ],
 
-  start: { scene: 'A', dealt: [2, 3, 4, 5, 6, 7], hand: [5, 6, 7], say: 'Midnight, under the plate. Rain drips through the steel sky. Reactor Eight glows green behind its fence, and in your ear Nadia says: “Comms check. You’re on.”' },
+  start: { scene: 'A', dealt: [2, 3, 4, 5, 6, 7, 19], hand: [5, 6, 7, 19], say: 'Midnight, under the plate. Rain drips through the steel sky. Reactor Eight glows green behind its fence, and in your ear Nadia says: “Comms check. You’re on.”' },
 
   scenes: {
     A: { name: 'Under the plate', cards: [2, 3, 4], desc: 'The slums under the plate: the reactor’s fence and gate, a Lumen guard, and a rusty drop box under the rail bridge.' },
@@ -167,10 +173,12 @@ CardEscape.run({
   cards: {
     2: { k: 'loc', t: 'Reactor gate', art: A.gate, d: s => s.f.gate ? 'The gate, its reader fried. It slid open and stayed open.' : 'The reactor gate. The card reader beside it runs on the fence’s own power. A plaque: LUMEN POWER, REACTOR 8.', chip: s => s.f.gate ? ['ok', 'Open'] : ['', 'Locked'] },
     3: { k: 'loc', t: 'Lumen guard', art: A.guard, d: s => s.f.guard ? 'The guard, sound asleep in his own booth, snoring gently.' + (s.f.card ? '' : ' His keycard is clipped to his chest.') : 'A Lumen site guard, awake, bored, and looking straight at the gate. His keycard is clipped to his chest.', chip: s => s.f.guard && ['ok', 'Asleep'] },
-    4: { k: 'loc', t: 'Drop box', art: A.dropbox, d: s => s.f.box ? 'The drop box, empty now.' : 'A rusty box bolted under the rail bridge, with a little sprouting-root sign. Greenroot’s drop. Its keypad has ten keys, and four of them are coloured.', chip: s => s.f.box && ['ok', 'Open'] },
+    4: { k: 'loc', t: 'Rail bridge', art: A.dropbox, d: s => s.f.box ? 'Under the rail bridge. Bram’s drop box, empty now.' : 'Under the rail bridge, pitch dark. Greenroot’s drop box is down here somewhere, bolted to a pillar.', chip: s => s.f.box && ['ok', 'Open'] },
+    19: { k: 'item', t: 'Head torch', art: A.torch, d: 'A head torch, for under the plate, where the street lights never reach.',
+      reveal: { on: 4, art: hidden, r: 18, tint: '#fff4c0', dark: .75, at: [113, 85], within: 9, prompt: 'Sweep the torch slowly along the foot of the pillars.', ok: g => { g.f.box = 1; g.deal([8, 9]); g.say('There, half behind the drain pipe on the third pillar: a rusty box with a little sprouting-root sign. Inside, wrapped in an old shirt: two orbs, one violet and sleepy, one yellow and crackling.'); } } },
     5: { k: 'item', t: 'Cuff', art: A.cuff, d: s => slotted(s.f).length ? 'Your cuff, slotted with ' + slotted(s.f).map(k => ORB[k][1]).join(' and ') + '. Use the cuff on something to use what is in it.' : 'A steel cuff on your forearm with two empty slots, linked. Put orbs in, then use the cuff on things.' },
     6: { k: 'crew', t: 'Nadia', art: A.nadia, d: 'Nadia, Greenroot’s fixer, on comms three streets away, with a map of the plant.' },
-    7: { k: 'clue', t: 'Mission card', art: A.mission, d: 'Your orders for tonight.', back: { art: A.missionBack, d: 'Bram’s note on the back: the drop box code, in colours.' } },
+    7: { k: 'clue', t: 'Mission card', art: A.mission, d: 'Your orders for tonight.', back: { art: A.missionBack, d: 'Bram’s note on the back: where the drop box is.' } },
     8: { k: 'item', t: 'Sleep orb', art: A.sleep, d: 'A violet orb. Slotted in the cuff, it puts a person to sleep.' },
     9: { k: 'item', t: 'Spark orb', art: A.spark, d: 'A yellow orb that crackles. Slotted in the cuff, it throws a spark that shorts machines.' },
     10: { k: 'item', t: 'Guard’s keycard', art: A.keycard, d: 'A Lumen keycard: D. OKAFOR, SITE SECURITY. It opens the control room.' },
@@ -187,8 +195,7 @@ CardEscape.run({
   panels: {
     3: s => !s.f.card && (!s.f.guard ? { type: 'button', label: 'Sneak past', run: g => { g.sfx('alarm'); g.miss('Three steps, and his torch finds you. “Hey!” You duck behind a pillar and wait, heart going, until he shrugs and sits back down.'); } } :
       { type: 'button', label: 'Borrow his keycard', run: g => { g.sfx('click'); g.f.card = 1; g.deal([10]); g.say('You unclip the keycard. He mumbles something about his mother and goes on snoring.'); } }),
-    4: s => !s.f.box && { type: 'code', chars: 'digits', answer: '4719', prompt: 'The drop box keypad. Four numbers.', tryLabel: 'Enter', fail: 'The keypad buzzes and a little red light blinks. Bram would be disappointed.',
-      ok: g => { g.sfx('click'); g.f.box = 1; g.deal([8, 9]); g.say('The box pops open. Inside, wrapped in an old shirt: two orbs, one violet and sleepy, one yellow and crackling.'); } },
+    4: s => !s.f.box && { type: 'button', label: 'Feel around', run: g => { g.sfx('nope'); g.say('It is pitch black under the bridge. Wet concrete, rust, something that squeaks. You need a light.'); } },
     5: s => slotted(s.f).length && !s.done && { type: 'button', label: 'Empty the cuff', run: g => { g.sfx('click'); g.f.sleep = 0; g.f.spark = 0; g.f.frost = 0; g.say('You pop the orbs out of the cuff. They stay in your hand, warm.'); } },
     6: s => !s.done && { type: 'button', label: 'Call Nadia', run: g => { g.sfx('hint'); g.say(nudge(g.f)); } },
     11: s => !s.f.ctrl && { type: 'button', label: 'Try the door', run: g => { g.sfx('nope'); g.say('The reader blinks red. It wants a Lumen keycard.'); } },
@@ -202,8 +209,7 @@ CardEscape.run({
     17: s => !s.f.console && { type: 'code', chars: 'letters', answer: 'PEPPER', lock: 'pass', prompt: 'Override passphrase. Six letters.', tryLabel: 'Enter', fail: 'ACCESS DENIED. A klaxon whoops once, somewhere above.',
       ok: g => { g.sfx('good'); g.f.console = 1; g.say('OVERRIDE ACCEPTED. The safety locks drop. The manifold goes to manual. Nadia, on comms: “A dog’s name. I love engineers.”'); } },
     18: s => !s.done && (!s.f.console ? { type: 'button', label: 'Turn the valves', run: g => { g.sfx('nope'); g.say('The valves are locked from the console.'); } } :
-      { type: 'pipes', done: false, okSound: 'powerdown', base: [6, 9, 12, 3, 10, 12, 5, 6, 9], start: [3, 1, 2, 1, 3, 2, 1, 1, 2], inlet: [1, 1], outlet: [7, 4], prompt: 'Turn the pipes so the light runs from the core (top) down into the ground (bottom).',
-        ok: g => { g.win(); } })
+      { type: 'button', label: 'Turn the valves around', run: g => { g.sfx('powerdown'); g.win(); } })
   },
 
   uses: {
@@ -228,14 +234,14 @@ CardEscape.run({
   },
 
   hints: {
-    4: ['Turn the mission card over. The code is four colours.', 'Match each colour to the coloured key on the keypad.', 'Green 4, red 7, blue 1, yellow 9: 4719.'],
+    4: ['It’s pitch dark under the bridge. Shine your head torch across it.', 'Bram’s map, on the back of the mission card: the third pillar from the left, down low, behind the drain pipe.'],
     3: ['Put the Sleep orb in the cuff, then use the cuff on the guard.', 'Then take his keycard.'],
     2: ['Put the Spark orb in the cuff and use the cuff on the gate, once the guard is asleep.'],
     11: ['Use the guard’s keycard on the control room.'],
     12: ['The Warden needs Spark and Frost in the cuff together. Empty the cuff, then slot those two.', 'Its display shows the cycle: shield, tail, vents, core. The field card says what answers each.', 'Spark, defend, frost, attack.'],
     13: ['With the Warden down, take the lift.'],
     17: ['The engineer’s photo has a sticky note on the back.', 'The dog’s name: PEPPER.'],
-    18: ['Turn the pipes so one line runs from the top to the bottom.']
+    18: ['With the override in, turn the valves around.']
   },
   solved: { 4: s => s.f.box, 3: s => s.f.card, 2: s => s.f.gate, 11: s => s.f.ctrl, 12: s => s.f.bot, 13: s => s.f.lift, 17: s => s.f.console, 18: s => s.done },
 
@@ -251,7 +257,7 @@ CardEscape.run({
     button: 'Drop down from the bridge'
   },
   end: {
-    no: 19, title: 'Lights out', art: A.dawn,
+    no: 20, title: 'Lights out', art: A.dawn,
     text: 'The last valve turns, and the green light stops climbing and starts to fall, down through the manifold, down through the rock, home. Reactor Eight sighs and goes dark. Up on the plate the streetlights flicker and the late-night shoppers complain. Under the plate, nobody is hurt, and by spring, in the cracks of the rail bridge where the drop box hangs, something small and green has started to grow.'
   }
 });

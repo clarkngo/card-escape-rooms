@@ -57,6 +57,15 @@ const SUITS = [['♠', INK], ['♥', '#c0202a'], ['♦', '#c0202a'], ['♣', INK
 const BOXNO = [[12, 58, 31, 77, 20, 64], [45, 9, 83, 16, 52, 38], [71, 26, 60, 94, 47, 13], [35, 88, 2, 69, 23, 51]];
 const pad = n => String(n).padStart(2, '0');
 
+/* machine seven's reel drums, as the arrange puzzle cuts them: seven, cherry, bell when seated right */
+const REELS = ['seven', 'cherry', 'bell'];
+const drums = () => `<rect width="160" height="110" fill="#c8c8d0"/>` + REELS.map((k, i) => { const x = i * 160 / 3, c = x + 80 / 3, o = ['bar', 'lemon', 'cherry', 'seven', 'bell'];
+  return `<rect x="${x + 4}" y="6" width="${160 / 3 - 8}" height="98" rx="3" fill="#fff" stroke="#8a8a94"/>` + [-1, 1].map(d => `<g opacity=".35">${sym(o[(i * 2 + d + 5) % 5], c, 55 + d * 32)}</g>`).join('') +
+    `<rect x="${x + 4}" y="40" width="${160 / 3 - 8}" height="30" fill="#fff8e0" stroke="${GOLD}" stroke-width="1.2"/>` + sym(k, c, 52); }).join('') +
+  `<path d="M0 55h160" stroke="#c0202a" stroke-width=".8" stroke-dasharray="3 3" opacity=".6"/>`;
+/* the grid as flour shows it */
+const grid = () => FRAMES.map(([, k], i) => beams(6 + i * 38, k)).join('') + rep(40, i => `<circle cx="${(i * 41) % 158 + 1}" cy="${(i * 23) % 84 + 4}" r=".9" fill="#fff" opacity=".5"/>`);
+
 const A = {
   roulette: s => `<rect width="160" height="110" fill="${FELT}"/><circle cx="24" cy="19" r="15" fill="#5a3418"/><circle cx="24" cy="19" r="11" fill="${BLK}"/><circle cx="24" cy="19" r="11" fill="none" stroke="#c0202a" stroke-width="4" stroke-dasharray="2.88 2.88"/>` +
     `<circle cx="24" cy="19" r="6" fill="${GOLD}"/><path d="M24 13v12M18 19h12" stroke="#8a6a20" stroke-width="1.2"/><circle cx="32" cy="12" r="1.3" fill="#fff"/>` +
@@ -171,7 +180,7 @@ const nudge = (f, g) => !f.kit ? 'Vera, in your ear: “Kit’s at the bar. Go a
   !f.combo ? 'Vera: “The Duke plays table three every night, same four squares. That lucky card of his has holes in it for a reason.”' :
   !f.vault ? 'Vera: “Four numbers. The vault door, end of the corridor.”' :
   !f.dust && !f.flour ? 'Vera: “The grid is invisible. You need something in the air to see it. Kitchens are full of the stuff.”' :
-  !f.dust ? 'Vera: “Throw the flour into the corridor.”' :
+  !f.dust ? 'Vera: “Shake the flour out over the corridor. All the way down.”' :
   !f.lasers ? 'Vera: “Four frames. Take them nearest first.”' :
   'Vera: “The Duke’s key opens the Duke’s box. The tag says which.”';
 const nm = c => /^(Kit|Mr\.|Vera)/.test(c.t) ? c.t : 'the ' + c.t.replace(/^The /, '').replace(/^./, x => x.toLowerCase());
@@ -189,6 +198,7 @@ CardEscape.run({
   title: 'The Marigold Job',
   tagline: 'A casino heist played with cards',
   logo: '<svg viewBox="0 0 64 56" aria-hidden="true"><circle cx="32" cy="26" r="20" fill="#7a1424" stroke="#d4a84a" stroke-width="3"/><circle cx="32" cy="26" r="20" fill="none" stroke="#f4ead2" stroke-width="3" stroke-dasharray="4 6.5"/><text x="32" y="33" font-size="20" text-anchor="middle" font-family="Limelight, serif" fill="#d4a84a">M</text></svg>',
+  saveVersion: 2,
   mistakeWord: 'slips',
   mistakeNoun: 'made',
   ratingName: 'aces',
@@ -227,7 +237,7 @@ CardEscape.run({
     3: { k: 'loc', t: 'Mr. Brack', art: A.brack, d: s => s.f.card ? 'Mr. Brack, pit boss, back at his post and none the wiser. His belt is one keycard lighter.' : 'Mr. Brack, pit boss. He sees everything on this floor and moves for nothing. His staff keycard is clipped to his belt.', chip: s => s.f.card && ['ok', 'Lifted'] },
     4: { k: 'loc', t: 'Kit', art: A.kit, d: s => s.f.kit ? 'Kit, at the bar, nursing the same martini. Ready when you are.' : 'A woman in green at the end of the bar: Kit, the crew’s pickpocket. She has not looked at you once, which is how you know she is working.', chip: s => s.f.card && ['ok', 'Done'] },
     5: { k: 'loc', t: 'Staff door', art: A.staffDoor, d: s => s.f.staff ? 'The staff door, open onto the back of house.' : 'A door marked STAFF ONLY, with a card reader. Even waiters need a manager’s card after ten.', chip: s => s.f.staff ? ['ok', 'Open'] : ['', 'Locked'] },
-    6: { k: 'loc', t: 'Machine seven', art: A.slot, d: s => s.f.card ? 'Machine seven, still ringing, still paying, surrounded by a delighted crowd.' : 'A slot machine, No. 7, with three reels and a stop button under each. Dutch spent an hour with it this afternoon, posing as the repair man.', chip: s => s.f.card && ['ok', 'Jackpot'] },
+    6: { k: 'loc', t: 'Machine seven', art: A.slot, d: s => s.f.card ? 'Machine seven, still ringing, still paying, surrounded by a delighted crowd.' : 'A slot machine, No. 7, with three reels. Dutch spent an hour inside it this afternoon, posing as the repair man, and left its reel drums loose.', chip: s => s.f.card && ['ok', 'Jackpot'] },
     7: { k: 'crew', t: 'Earpiece', art: A.earpiece, d: 'A flesh-coloured earpiece. Vera is on the other end, in a van two blocks east, with the blueprints.' },
     8: { k: 'item', t: 'Silver tray', art: A.tray, d: s => s.f.steak && !s.f.otis ? 'Your tray, with a covered plate: a steak, well done, for SECURITY.' : 'A silver tray. Nobody looks twice at someone carrying one.' },
     9: { k: 'clue', t: 'The plan', art: A.plan, d: 'Vera’s plan, folded small.', back: { art: A.planBack, d: 'The crew, and a note from Dutch.' } },
@@ -239,7 +249,8 @@ CardEscape.run({
     15: { k: 'loc', t: 'Kitchen pass', art: A.kitchen, d: s => s.f.steak ? 'The kitchen pass. Chef has stopped shouting about the security order.' : 'The kitchen pass, under the heat lamps. A covered plate marked SECURITY has been waiting for a waiter for ten minutes, and Chef is not happy about it.', chip: s => s.f.steak && ['ok', 'Picked up'] },
     16: { k: 'item', t: 'Lucky card', art: A.lucky, d: 'A brass-edged card from the Duke’s desk, with four holes punched in it, numbered #1 to #4. It is about the size of a table layout.',
       overlay: { on: 2, art: luckyArt, pivot: [80, 55], start: { x: 22, y: -12, r: 180 }, tol: 3, prompt: 'Turn the lucky card the right way up and line it up with the edges of the table layout.', ok: g => { g.f.combo = 1; g.sfx('good'); g.say('Through the four holes, in order: #1 shows 9, #2 shows 1, #3 shows 7, #4 shows 3. The Duke’s lucky squares.'); } } },
-    17: { k: 'item', t: 'Bag of flour', art: A.flour, d: 'Five pounds of flour from the kitchen pantry.' },
+    17: { k: 'item', t: 'Bag of flour', art: A.flour, d: 'Five pounds of flour from the kitchen pantry.', pick: 'Shake it over a card…',
+      reveal: { on: 19, art: grid, r: 26, tint: '#ffffff', dark: .5, at: [139, 55], within: 16, prompt: 'Shake the flour out slowly and walk the cloud down the corridor, all the way to the last frame.', ok: g => { g.sfx('pour'); g.f.dust = 1; g.drop(17); g.say('The cloud drifts the length of the corridor, and the grid shows in it: red beams across four steel frames, each one with a single way through.'); } } },
     18: { k: 'item', t: 'Box key', art: A.boxKey, d: 'A small brass key from the Duke’s cigar box, with a paper tag.', back: { art: A.boxKeyBack, d: 'The back of the tag: a red diamond and a 5.' } },
     19: { k: 'loc', t: 'Laser corridor', art: A.lasers, d: s => s.f.lasers ? 'The laser corridor, behind you now.' : s.f.dust ? 'Flour hangs in the air, and in it the beams show red: four frames across the corridor, each with one gap.' : 'A long steel corridor with four empty steel frames across it. The air looks perfectly clear.', chip: s => s.f.lasers ? ['ok', 'Crossed'] : s.f.dust && ['', 'Visible'] },
     20: { k: 'loc', t: 'Deposit boxes', art: A.boxes, d: 'A wall of numbered deposit boxes, in four rows marked by card suit and six columns. One of them is the Duke’s.', chip: s => s.done && ['ok', 'Open'] }
@@ -252,13 +263,12 @@ CardEscape.run({
       !s.f.card && { type: 'button', label: 'Check on Kit', run: g => { g.say('Kit lifts her glass a quarter of an inch. She is waiting for your distraction.'); } },
     5: s => s.sc === 'A' && (s.f.staff ? { type: 'goto', label: 'Go through to the back', scene: 'B' } : { type: 'button', label: 'Try the door', run: g => { g.sfx('nope'); g.say('The reader blinks red. After ten, the staff door needs a manager’s card.'); } }),
     6: s => !s.f.card && (!s.f.kit ? { type: 'button', label: 'Play a quarter', run: g => { g.sfx('reel'); g.say('Lemon, cherry, bar. Brack frowns at a waiter playing the slots. Vera: “Not yet. That machine is our distraction. Talk to Kit first.”'); } } :
-      { type: 'sequence', prompt: 'Machine seven: stop the three reels, one at a time, left to right.', options: [{ id: 'cherry', label: 'Stop on cherry', sfx: 'reel' }, { id: 'bell', label: 'Stop on bell', sfx: 'reel' }, { id: 'bar', label: 'Stop on bar', sfx: 'reel' }, { id: 'seven', label: 'Stop on seven', sfx: 'reel' }], answer: ['seven', 'cherry', 'bell'],
-        fail: 'The reels clunk to a stop on nothing at all. Mr. Brack glances your way. You pick up an empty glass and look busy.',
+      { type: 'arrange', art: drums, strips: 3, start: [1, 2, 0], okSound: 'reel', prompt: 'Dutch left the three reel drums loose. Reseat them so the payline reads the way his note says.',
         ok: g => { g.sfx('jackpot'); g.f.card = 1; g.deal([11]); g.say('Seven, cherry, bell. Machine seven goes off like a fire alarm and quarters pour onto the carpet. Every head turns. Brack pushes through the crowd, and Kit stumbles into him, apologising. A minute later, passing behind you, she drops something on your tray: Brack’s keycard.'); } }),
     7: s => !s.done && { type: 'button', label: 'Ask Vera', run: g => { g.sfx('radio'); g.say(nudge(g.f, g)); } },
     12: s => !s.f.otis ? { type: 'button', label: 'Knock', run: g => { g.sfx('nope'); g.say('Otis opens the door a crack. “Where’s my steak? Two hours I’ve been waiting. Nobody comes in here until my steak comes.” The door shuts.'); } } :
-      !s.f.loop && { type: 'pipes', done: false, okSound: 'whirr', base: [6, 12, 10, 9, 5, 6, 12, 3, 9], start: [1, 3, 2, 2, 1, 3, 1, 2, 1], inlet: [3, 8], outlet: [5, 2], prompt: 'The patch board: turn the cables so the tape deck (left) feeds the monitors (right).',
-        ok: g => { g.f.loop = 1; g.say('The tape whirrs. On every monitor, the same quiet minute begins again: empty corridors, a closed office door. Vera: “Beautiful. You’re a ghost.”'); } },
+      !s.f.loop && { type: 'button', label: 'Patch the tape deck into the monitors',
+        run: g => { g.sfx('whirr'); g.f.loop = 1; g.say('The tape whirrs. On every monitor, the same quiet minute begins again: empty corridors, a closed office door. Vera: “Beautiful. You’re a ghost.”'); } },
     13: s => !s.f.desk && (!s.f.loop ? { type: 'button', label: 'Try the door', run: g => { g.sfx('nope'); g.say('The camera above the door blinks red. Vera: “Not on camera. Loop the feed first.”'); } } :
       { type: 'button', label: 'Slip inside', run: g => { g.sfx('door'); g.f.desk = 1; g.deal([16, 18]); g.say('The Duke never locks his door; nobody would dare. On the desk, under a glass paperweight: a brass-edged card with four holes punched in it. In the cigar box, under the cigars: a small brass key on a paper tag.'); } }),
     14: s => s.sc === 'B' && (s.f.vault ? { type: 'goto', label: 'Go into the vault', scene: 'C' } :
@@ -270,8 +280,8 @@ CardEscape.run({
         fail: 'A beam brushes your sleeve. The grid chirps, and resets: Dutch’s bypass gives you one reset a night, and now you have used it. Back to the door.',
         ok: g => { g.sfx('zap'); g.f.lasers = 1; g.say('Over, aside, under, through. You land on the far side with flour in your hair and not a beam touched. Vera lets out a breath you can hear.'); } }),
     20: s => !s.done && (!s.f.lasers ? { type: 'button', label: 'Reach the boxes', run: g => { g.sfx('nope'); g.say('The boxes are at the far end of the corridor, on the other side of the grid.'); } } :
-      { type: 'code', chars: 'digits', answer: '47', prompt: 'Which box is the Duke’s? Two numbers on its brass plate.', tryLabel: 'Try the key', fail: 'The key does not turn. You ease it out, very gently, before anything notices.',
-        ok: g => { g.sfx('click'); g.win(); } })
+      { type: 'search', prompt: 'Which box is the Duke’s? Tap it to try the key.', spots: [{ x: 120, y: 69, r: 9, sfx: 'click' }], tries: 2, nothing: 'The key does not turn. You ease it out, very gently.', fail: 'Another wrong lock. Something in the wall ticks, once. Vera: “Read the tag, waiter.”',
+        ok: g => g.win() })
   },
 
   uses: {
@@ -279,7 +289,6 @@ CardEscape.run({
     '8>15': g => { if (g.f.steak) return g.say('Your tray is already full.'); g.sfx('click'); g.f.steak = 1; g.say('“FINALLY,” says Chef, and slams the covered plate onto your tray. “Security. Go. Before he calls again.”'); },
     '8>12': g => { if (g.f.otis) return g.say('Otis is already eating.'); if (!g.f.steak) { g.sfx('nope'); return g.say('Otis lifts the empty tray’s napkin and looks at you. “Is this a joke?”'); } g.sfx('door'); g.f.otis = 1; g.say('Otis takes the plate in both hands like a holy relic. “The break room has a TV,” he says, mostly to himself, and he is gone. The security office is empty.'); },
     '8>3': g => { g.sfx('nope'); g.say('Brack waves the tray away without looking at it.'); },
-    '17>19': g => { if (g.f.dust) return g.say('There is already flour everywhere.'); g.sfx('pour'); g.f.dust = 1; g.drop(17); g.say('You throw the flour into the corridor in one big white cloud. As it settles, the grid appears in it: red beams across four steel frames, each one with a single way through.'); },
     '18>20': g => { g.say(g.f.lasers ? 'Every box has a lock just like it. The tag on the key says which one is the Duke’s.' : 'The boxes are beyond the grid.'); },
     '11>14': g => { g.sfx('nope'); g.say('The vault doesn’t take keycards. It takes four numbers.'); },
     '18>14': g => { g.sfx('nope'); g.say('Too small by a mile. That key is for something inside.'); },
@@ -289,15 +298,15 @@ CardEscape.run({
 
   hints: {
     4: ['Kit is at the bar. Go and take her order.'],
-    6: ['Turn the matchbook over. Dutch drew the reels.', 'Each symbol has dots under it. The dots say which reel stops on it: one dot for the first reel. The crossed-out one is not used.', 'Seven, then cherry, then bell.'],
+    6: ['Turn the matchbook over. Dutch drew the reels.', 'Each symbol has dots under it. The dots say which reel it belongs on: one dot for the left reel. The crossed-out one is not used.', 'Left to right: seven, cherry, bell. Tap two drums to swap them.'],
     5: ['Use Brack’s keycard on the staff door.'],
     15: ['The security office is waiting for its dinner. Put your tray on the kitchen pass.', 'While you are here, the pantry has flour. The plan says the vault grid is invisible without dust.'],
-    12: ['Otis won’t leave until he gets his steak. Take the tray to him.', 'Then turn the cables so one line runs from the tape deck on the left to the monitors on the right.'],
+    12: ['Otis won’t leave until he gets his steak. Take the tray to him.', 'Then patch the tape deck into the monitors.'],
     13: ['With the cameras looping, you can slip into Vance’s office.'],
     2: ['The Duke always bets the same four squares on this table. His lucky card has four holes.', 'Drag the lucky card onto the roulette table, turn it the right way up and line it up with the layout. Read the numbers through #1 to #4.', '9, 1, 7, 3.'],
     14: ['The vault code is the Duke’s four lucky squares, in order.', '9173.'],
-    19: ['The beams are invisible. Throw the flour into the corridor.', 'Each frame has one gap. Take the frames in order of distance from the door, 2 m first.', 'Jump over, sidestep right, crawl under, dive through the middle.'],
-    20: ['Turn the box key over. The tag gives a row and a column.', 'The red diamond row, column 5.', '47.']
+    19: ['The beams are invisible. Use the bag of flour on the corridor and sweep the cloud all the way to the far frame.', 'Each frame has one gap. Take the frames in order of distance from the door, 2 m first.', 'Jump over, sidestep right, crawl under, dive through the middle.'],
+    20: ['Turn the box key over. The tag gives a row and a column.', 'The red diamond row, column 5.', 'Box 47: third row down, fifth column. Tap it.']
   },
   solved: { 4: s => s.f.kit, 6: s => s.f.card, 5: s => s.f.staff, 15: s => s.f.steak && s.f.flour, 12: s => s.f.loop, 13: s => s.f.desk, 2: s => s.f.combo, 14: s => s.f.vault, 19: s => s.f.lasers, 20: s => s.done },
 

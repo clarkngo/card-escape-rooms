@@ -127,6 +127,7 @@ Three optional card fields let players handle a card themselves instead of press
 | `back: { art, d }` | The card has two sides. Its close-up view gets a "Turn it over" button, and the table shows a "2 sides" mark. `art(s)` and `d` work like the front's. |
 | `turn: true` | The close-up view gets a "Rotate" button that turns the card a quarter turn at a time, front and back together. The angle is saved. Add `onTurn: (quarterTurns, game) => {...}` to react to a position (0 to 3). |
 | `reveal: { on, art, r, at, within, ok, prompt, tint, dark }` | Makes a light the player shines across card `on`: a candle, a black light, a lantern. Using the two cards together opens a view of card `on`, darkened, with a circle of light (radius `r`, default 20) that follows the mouse or a dragging finger, or the arrow keys. `art(s)` is drawn only inside the light: hidden ink, a secret mark. If you give `at: [x, y]`, then the first time the light passes within `within` units of it (default 10), `ok(game)` runs, so the story can remember what was seen. `reveal` can also be a list, for a light that works on several cards. |
+| `pick: 'text'` | Changes the label of the button that picks a hand card up to use it. The default is "Use on a card…" ("Shine it on a card…" for a `reveal` card, "Lay it over a card…" for an `overlay`). The Marigold Job's flour says "Shake it over a card…". |
 | `overlay: { on, art, ok, start, pivot, tol, prompt }` | Makes a see-through card the player lays over card `on` and lines up by hand. Using the two cards together opens a view of card `on` with `art(s)` drawn on top. The player drags it, or uses the arrow keys, and turns it with the Rotate button or R. When it sits within `tol` units (default 4) of its true place at the right way up, `ok(game)` runs. `start` is where it begins, as `{ x, y, r }` (offset in units of the 160×110 box, and degrees in quarter turns). `pivot` is the point it turns about (default `[80, 55]`). Draw `art` in the same box as card `on`, where it would sit when lined up. |
 
 The Night Train's punched ticket is an `overlay`. The Locked Study's letter uses `back` and `turn`, and its candle uses `reveal` on the letter.
@@ -213,13 +214,15 @@ Thirty-odd stories in, the same few puzzles had started to repeat: most stories 
 | `back` | Turn a card over to see its other side. | Theatre Four |
 | `turn` | Rotate a card to read it, or to set something. | Theatre Four |
 | `overlay` | Lay a see-through card over another and line it up. | Theatre Four |
-| `search` | Tap the right spot in a card's picture. | The Locked Study (demo); next batch |
-| `reveal` | Shine a light across a card to see hidden ink. | The Locked Study (demo); next batch |
-| `arrange` | Put strips of a torn picture back in order. | The Locked Study (demo); next batch |
+| `search` | Tap the right spot in a card's picture. | The Locked Study (demo) |
+| `reveal` | Shine a light across a card to see hidden ink. | The Locked Study (demo) |
+| `arrange` | Put strips of a torn picture back in order. | The Locked Study (demo) |
 
 ### Reworking older stories
 
-The stories written before these rules break them, so we rework them a few at a time. Each rework swaps a repeated puzzle for a newer type, keeping the story and its clues. The first eight are done:
+The stories written before these rules break them, so we rework them a few at a time. Each rework swaps a repeated puzzle for a newer type, keeping the story and its clues. Two batches are done so far.
+
+The first batch, eight stories:
 
 | Story | Was | Now |
 |---|---|---|
@@ -231,6 +234,19 @@ The stories written before these rules break them, so we rework them a few at a 
 | The Patient Mind | a second code lock, and a pipe grid | `search`: pick Raman's pattern from the printer's library; `arrange`: put the control boards back in their slots |
 | Cold Orbit | pipe grid for the power | `search`: find all three tripped breakers |
 | The Glass Sea | pipe grid for the condenser | `arrange`: put the cracked mural back in line |
+
+After the first batch, 11 stories used `search`, so it no longer counted as less-used. The second batch, six stories that broke the most rules, leans on `reveal` and `arrange` instead:
+
+| Story | Was | Now |
+|---|---|---|
+| The Marigold Job | two code locks, two sequences, a pipe grid | `arrange`: reseat the slot machine's reel drums; `reveal`: walk the flour cloud down the laser corridor; `search`: pick the Duke's deposit box. The camera patch is now a plain button |
+| Mandatory Fun | two code locks, a sequence, a pipe grid | `search`: clear the photocopier jam; `arrange`: lay Gary's shredded answer sheet out on the door |
+| The Ninth Floor | two code locks, a sequence, a pipe grid | `arrange`: swap the fuse wall's wiring panels back; `search`: reseat the dark server racks by hand |
+| Reactor Eight | two code locks, a sequence, a pipe grid | `reveal`: sweep a new head torch under the rail bridge to find the drop box. The manifold is now a plain button |
+| The Glass Swan | three code locks | `search`: pick the right crate. The director's door opens once you have read the stencil |
+| The Lady of Vrana | two sequences, a pipe grid | `reveal`: light the gallery's name plates with the lantern; `arrange`: put the dolls to bed, eldest first |
+
+"Less-used" is measured against the library as it is today, so a story can drop out of budget when other stories take up its type. When `search` passed nine stories, Cold Orbit, The Drowned Choir and Shelter Nine, which rely on it alone, were flagged again. That is the rule working as meant: they get another pass in a later batch.
 
 When a rework changes a story's puzzles, raise its `saveVersion` (it starts at 1). Players with a save from the old version then start the story fresh, instead of loading flags the new puzzles don't understand.
 

@@ -164,6 +164,7 @@ CardEscape.run({
   title: 'The Glass Swan',
   tagline: 'A museum heist in reverse, played with cards',
   logo: '<svg viewBox="0 0 64 56" aria-hidden="true"><path d="M14 36c-4-10 6-16 16-12 6 2 12 2 16-4-2 10-6 18-16 20H18c-2 0-4-2-4-4z" fill="#cfe6f2"/><path d="M20 28c-6-4-6-16 0-20 4-3 8 0 6 4-1 3-6 2-6 8 0 3 1 6 2 8z" fill="#cfe6f2"/><path d="M26 10l-6 2 6 1z" fill="#c9a24a"/><path d="M36 30l1.2 2.6 2.8.3-2.1 1.9.6 2.8-2.5-1.4-2.5 1.4.6-2.8-2.1-1.9 2.8-.3z" fill="#fff3a0"/></svg>',
+  saveVersion: 2,
   mistakeWord: 'creaks',
   mistakeNoun: 'heard',
   ratingName: 'stars',
@@ -227,8 +228,8 @@ CardEscape.run({
     4: s => !s.f.clock && { type: 'button', label: 'Listen', run: g => { g.say('Silence. The great clock has been stopped for years, and nobody has ever been allowed to wind it. Its case door has a small brass keyhole.'); } },
     5: s => !s.f.read && { type: 'button', label: 'Study the portrait', run: g => { g.say('Fairlie looks down at you, pleased with himself. Behind him, two shelves of books with single gold letters on their spines. They spell nothing at all.'); } },
     6: s => s.sc === 'A' && (s.f.wing ? { type: 'goto', label: 'Go into the director’s wing', scene: 'B' } :
-      { type: 'code', chars: 'letters', answer: 'BRISK', prompt: 'Five lettered wheels.', fail: 'The handle will not turn. Behind you, Pell snorts in his sleep.',
-        ok: g => { g.sfx('door'); g.f.wing = 1; g.scene('B'); g.deal([11, 12, 13, 14], false); g.say('B, R, I, S, K. The wheels click and the door swings open on the director’s wing: green walls, a ticking radiator, and the smell of pipe smoke.'); } }),
+      !s.f.read ? { type: 'button', label: 'Try the wheels', run: g => { g.sfx('nope'); g.say('Five lettered wheels, twenty-six letters each. You could be here till dawn. The password must be written somewhere in this hall.'); } } :
+      { type: 'button', label: 'Spell out the password', run: g => { g.sfx('door'); g.f.wing = 1; g.scene('B'); g.deal([11, 12, 13, 14], false); g.say('B, R, I, S, K. The wheels click and the door swings open on the director’s wing: green walls, a ticking radiator, and the smell of pipe smoke.'); } }),
     7: s => !s.done && { type: 'button', label: 'Follow Biscuit', run: g => { g.sfx('meow'); g.say(nudge(g.f)); } },
     11: s => !s.f.desk && { type: 'button', label: 'Search the desk', run: g => { g.sfx('flip'); g.f.desk = 1; g.deal([15]); g.say('In the drawer, under a pile of gala invitations: a photograph of a younger Fairlie, holding the swan as if it were a baby.'); } },
     12: s => !s.f.safe && { type: 'code', chars: 'digits', answer: '435', prompt: 'Behind the painting, on hinges: a wall safe with three number wheels.', fail: 'The safe stays shut. The radiator ticks, very loudly.',
@@ -236,8 +237,8 @@ CardEscape.run({
     13: s => s.sc === 'B' && (s.f.down ? { type: 'goto', label: 'Take the lift down', scene: 'C' } : { type: 'button', label: 'Press the call button', run: g => { g.sfx('nope'); g.say(g.f.power ? 'The button lights, but the lift will not move without its key.' : 'Nothing. The lift has no power.'); } }),
     14: s => !s.f.power && { type: 'pipes', done: false, okSound: 'elevator', base: [12, 6, 12, 3, 9, 5, 10, 6, 3], start: [1, 2, 3, 2, 1, 1, 3, 2, 3], inlet: [0, 8], outlet: [8, 2], prompt: 'Turn the fuses so the power runs from the mains (top left) to the lift (bottom right).',
       ok: g => { g.f.power = 1; g.say('Somewhere in the walls, an old motor wakes up and hums. The light on the lift’s panel glows amber.'); } },
-    18: s => !s.f.crate && { type: 'code', chars: 'digits', answer: '46', prompt: 'Which crate? Chalk its number.', tryLabel: 'Chalk it', fail: 'You chalk an X, look again at the ledger, and rub it out. No, not that one. Upstairs, a floorboard creaks.',
-      ok: g => { g.sfx('click'); g.f.crate = 1; g.say('Crate 46: from Venice, 1962, not fragile, and light as a feather. You chalk an X on it. It is nailed shut.'); } },
+    18: s => !s.f.crate && { type: 'search', prompt: 'Which crate? Tap it to chalk an X.', spots: [{ x: 29, y: 72, r: 18, sfx: 'click' }], tries: 2, nothing: 'You chalk an X, look again at the ledger, and rub it out. No, not that one.', fail: 'You chalk and rub out one X too many. Upstairs, a floorboard creaks.',
+      ok: g => { g.f.crate = 1; g.say('Crate 46: from Venice, 1962, not fragile, and light as a feather. You chalk an X on it. It is nailed shut.'); } },
     19: s => !s.f.bar && { type: 'button', label: 'Take the crowbar', run: g => { g.f.bar = 1; g.deal([20]); g.say('A crowbar. For crates, you tell yourself, and nothing else.'); } }
   },
 
@@ -260,12 +261,12 @@ CardEscape.run({
     2: ['Ida asked you to be gentle with Pell. Biscuit is very good at making people sleep.', 'Drag Biscuit onto Pell.'],
     4: ['Pell’s keyring has a key tagged with a clock.'],
     5: ['The card from the clock has five windows. Lay it over the portrait.', 'Drag the stencil onto the portrait, turn it the right way up and line it up with the frame. Read the letters through windows 1 to 5.'],
-    6: ['The password is five letters, read through the stencil over the portrait.', 'BRISK.'],
+    6: ['The password is five letters, read through the stencil over the portrait. Do that first.', 'BRISK.'],
     11: ['Search the director’s desk.'],
     12: ['Turn the photograph over. He stopped the great clock at the minute the swan came home.', 'Look at the grand clock’s hands: twenty-five to five.', '435.'],
     14: ['Turn the fuses so one line runs from the mains at the top left to the lift at the bottom right.'],
     13: ['The lift needs power from the fuse box, then the lift key from the safe.'],
-    18: ['Read the ledger page and check each crate against it: 1962, from Venice, not marked fragile, not the heavy one.', '46.'],
+    18: ['Read the ledger page and check each crate against it: 1962, from Venice, not marked fragile, not the heavy one.', 'Crate 46, bottom row on the left.'],
     19: ['Take the crowbar, then use it on the crates once you know which one.'],
     3: ['The silver key on Pell’s ring is tagged with a swan. It opens the case.', 'Then put the real swan in the case: drag it onto the Glass Swan.']
   },
