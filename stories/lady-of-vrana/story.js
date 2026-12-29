@@ -33,6 +33,15 @@ const crest = (cx, cy) => `<circle cx="${cx}" cy="${cy}" r="16" fill="${GOLD}" s
 const crestArt = () => crest(80, 52);
 /* the four daughters, as the gallery hangs them */
 const DAUGHTERS = [['Dorina', 1879, '#7a5aa8'], ['Agata', 1873, '#a83a3a'], ['Liliya', 1882, '#e8e0f0'], ['Kasia', 1876, '#d8a040']];
+/* the plates under the portraits: the years only show by lantern light */
+const years = () => DAUGHTERS.map(([, y], i) => `<text x="${22 + i * 38}" y="75" font-size="4.6" text-anchor="middle" fill="${INK}" ${S}>b. ${y}</text>`).join('');
+/* the dollhouse's four little rooms, eldest to youngest when the dolls are put to bed right */
+const BEDTIME = ['Agata', 'Kasia', 'Dorina', 'Liliya'];
+const rooms = () => `<rect width="160" height="110" fill="#f4ece6"/>` + BEDTIME.map((n, i) => { const x = i * 40, c = DAUGHTERS.find(d => d[0] === n)[2];
+  return `<rect x="${x + 2}" y="4" width="36" height="102" fill="#e8d8d0" stroke="${WOOD}" stroke-width="2"/>` + rep(3, j => `<circle cx="${x + 10 + j * 10}" cy="20" r="1.4" fill="#c8a8a8"/>`) +
+    `<rect x="${x + 6}" y="66" width="28" height="12" fill="#c8a0a0"/><rect x="${x + 6}" y="60" width="6" height="22" fill="${WOOD}"/><rect x="${x + 28}" y="66" width="6" height="16" fill="${WOOD}"/>` +
+    `<circle cx="${x + 16}" cy="62" r="4.4" fill="${SKIN}"/><path d="M${x + 12} 60q4-6 8 0" stroke="#2a1a14" stroke-width="2" fill="none"/><rect x="${x + 19}" y="62" width="13" height="6" rx="2" fill="${c}"/>` +
+    `<rect x="${x + 8}" y="88" width="24" height="9" fill="${GOLD}"/><text x="${x + 20}" y="94.4" font-size="4.6" text-anchor="middle" fill="${INK}" ${D}>${n.toUpperCase()}</text>`; }).join('');
 
 const A = {
   chapel: s => `<rect width="160" height="110" fill="#2a2a34"/><path d="M10 12h140M10 12l70-10 70 10" stroke="${DWOOD}" stroke-width="3" fill="none"/>` + rep(4, i => `<path d="M${22 + i * 38} 12v6" stroke="${DWOOD}" stroke-width="2"/>`) +
@@ -89,10 +98,10 @@ const A = {
     `<path d="M70 44h20v-20h50M70 62h40v30h40M45 32V14h30" stroke="#8a6a4a" stroke-width="4" fill="none"/>` + [[90, 24], [110, 62], [75, 14]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="none" stroke="${BLOOD}" stroke-width="1.6"/><path d="M${x - 5} ${y}h10M${x} ${y - 5}v10" stroke="${BLOOD}" stroke-width="1"/>`).join('') +
     `<text x="140" y="20" font-size="5" text-anchor="end" fill="${SNOW2}" ${S}>GREAT HALL</text><text x="148" y="88" font-size="5" text-anchor="end" fill="${SNOW2}" ${S}>NURSERY</text>` +
     rep(3, i => `<path d="M${120 + i * 8} ${s.f.heat ? 98 : 44}c-2-3 2-5 0-8" stroke="#ffffff30" stroke-width="1.4" fill="none"/>`),
-  gallery: () => `<rect width="160" height="110" fill="#3a2028"/>` + rep(20, i => `<path d="M${i * 8} 0v110" stroke="#44262e" stroke-width="3"/>`) +
+  gallery: s => `<rect width="160" height="110" fill="#3a2028"/>` + rep(20, i => `<path d="M${i * 8} 0v110" stroke="#44262e" stroke-width="3"/>`) +
     DAUGHTERS.map(([n, y, c], i) => { const x = 22 + i * 38; return `<rect x="${x - 15}" y="16" width="30" height="40" fill="${GOLD}"/><rect x="${x - 12}" y="19" width="24" height="34" fill="#2a2030"/>` +
       `<path d="M${x - 9} 53c0-12 18-12 18 0z" fill="${c}"/><circle cx="${x}" cy="35" r="6" fill="${SKIN}"/><path d="M${x - 7} 35q7-12 14 0q-2-7-7-7t-7 7z" fill="#2a1a14"/>` +
-      `<rect x="${x - 14}" y="62" width="28" height="15" fill="${GOLD}"/><text x="${x}" y="69" font-size="5.4" text-anchor="middle" fill="${INK}" ${D}>${n.toUpperCase()}</text><text x="${x}" y="75" font-size="4.6" text-anchor="middle" fill="${INK}" ${S}>b. ${y}</text>`; }).join('') +
+      `<rect x="${x - 14}" y="62" width="28" height="15" fill="${GOLD}"/><text x="${x}" y="69" font-size="5.4" text-anchor="middle" fill="${INK}" ${D}>${n.toUpperCase()}</text>`; }).join('') + (s.f.years ? years() : '') +
     `<rect y="90" width="160" height="20" fill="#2a161c"/>`,
   nursery: s => `<rect width="160" height="110" fill="#d8c8c8"/>` + rep(10, i => rep(7, j => `<circle cx="${8 + i * 16}" cy="${8 + j * 16}" r="1.4" fill="#b89a9a"/>`)) +
     `<rect x="10" y="10" width="38" height="20" fill="#3a3436"/><text x="29" y="18" font-size="4.4" text-anchor="middle" fill="#fff" ${S}>Bedtime:</text><text x="29" y="25" font-size="4.4" text-anchor="middle" fill="#fff" ${S}>eldest first.</text>` +
@@ -148,6 +157,7 @@ CardEscape.run({
   title: 'The Lady of Vrana',
   tagline: 'A winter horror story played with cards',
   logo: '<svg viewBox="0 0 64 56" aria-hidden="true"><circle cx="32" cy="30" r="20" fill="#d8b060"/><circle cx="32" cy="30" r="15" fill="#8a1424"/><path d="M32 32c-4-6-11-6-11 0s7 4 11 0zm0 0c4-6 11-6 11 0s-7 4-11 0z" fill="#d8b060"/><path d="M24 10l2-7 3 4 3-6 3 6 3-4 2 7z" fill="#d8b060"/></svg>',
+  saveVersion: 2,
   mistakeWord: 'frights',
   mistakeNoun: 'survived',
   ratingName: 'bells',
@@ -183,7 +193,8 @@ CardEscape.run({
     4: { k: 'loc', t: 'Zora’s house', art: A.zora, d: s => s.f.zora ? 'Old Zora’s cottage. She stands in the doorway with a candle, watching the road.' : 'A cottage with its shutters nailed closed and a thin line of smoke from the chimney. Someone is awake in there.', chip: s => s.f.zora && ['ok', 'Friend'] },
     5: { k: 'loc', t: 'Castle gate', art: A.gate, d: s => s.f.gate ? 'The castle gate, open.' : s.f.crest ? 'The crest sits in its ring, and the bars have unlocked. Only the road stands between you and the gate.' : 'An iron gate with no keyhole. At its centre, a round empty ring, with the faint outline of a crown above it.', chip: s => s.f.gate ? ['ok', 'Open'] : s.f.crest ? ['', 'Unlocked'] : ['', 'Locked'] },
     6: { k: 'loc', t: 'The grey ones', art: A.wolves, d: s => s.f.bells ? 'The castle road, empty now. Their tracks lead away into the trees.' : 'On the castle road, grey shapes, too big for wolves, sit in the snow and watch the village with yellow eyes.', chip: s => s.f.bells ? ['ok', 'Gone'] : ['', 'Watching'] },
-    7: { k: 'item', t: 'Lantern', art: A.lantern, d: 'An oil lantern, burning steadily. The only warm thing in Vrana.' },
+    7: { k: 'item', t: 'Lantern', art: A.lantern, d: 'An oil lantern, burning steadily. The only warm thing in Vrana.',
+      reveal: { on: 15, art: years, r: 22, tint: '#ffcf7a', dark: .7, at: [136, 72], within: 14, prompt: 'Hold the lantern up and walk it slowly along the name plates.', ok: g => { g.f.years = 1; g.say('In the lantern light the plates show their small print: each daughter’s year of birth.'); } } },
     8: { k: 'clue', t: 'Mila’s letter', art: A.letter, d: 'The last letter from your sister, Mila, a maid at the castle.', back: { art: A.letterBack, d: 'On the back, in a hurry: a drawing of the castle crest, and a warning.' } },
     9: { k: 'clue', t: 'Hymn sheet', art: A.hymn, d: 'From Zora: an old chapel sheet, “For the Dead”. Four bells, drawn by size, numbered in the order you ring them.' },
     10: { k: 'item', t: 'Crest, left half', art: A.crestL, d: 'The left half of the castle crest, from the bottom of the well.' },
@@ -192,7 +203,7 @@ CardEscape.run({
       overlay: { on: 5, art: crestArt, start: { x: 24, y: 20, r: 180 }, tol: 3, prompt: 'Turn the crest so its crown is on top, and set it in the ring.', ok: g => { g.f.crest = 1; g.sfx('good'); g.drop(12); g.say(g.f.bells ? 'The crest clicks home. Inside the gate, bolts draw back, one after another.' : 'The crest clicks home and the bolts draw back. But on the road between you and the gate, yellow eyes turn your way.'); } } },
     13: { k: 'loc', t: 'Great hall', art: A.hallA, d: s => s.f.heat ? 'The great hall, cold now, with frost on the windows. The tall chair by the fire is empty, and a small door in the corner is marked TOWER.' : 'A long hall, hot as an oven, with a fire roaring. In a tall chair beside it sits the Countess, Lady Ilsabet, nine feet tall in white silk, with moths circling her hat. She smiles at you.', chip: s => s.f.tower ? ['ok', 'Climbed'] : s.f.heat && ['ok', 'Empty'] },
     14: { k: 'loc', t: 'Furnace cellar', art: A.cellar, d: s => s.f.heat ? 'The furnace cellar. The hot water runs to the nursery now, and the pipes to the great hall are going cold.' : 'Under the hall: a roaring furnace, and a tangle of hot-water pipes that heat the great hall. The Countess cannot bear the cold.', chip: s => s.f.heat && ['ok', 'Rerouted'] },
-    15: { k: 'loc', t: 'Portrait gallery', art: A.gallery, d: 'Four portraits of the Countess’s daughters, each with her name and the year she was born. All four look a little afraid of the painter.' },
+    15: { k: 'loc', t: 'Portrait gallery', art: A.gallery, d: s => s.f.years ? 'Four portraits of the Countess’s daughters, each with her name and the year she was born. All four look a little afraid of the painter.' : 'Four portraits of the Countess’s daughters, each with her name on a brass plate. There is small print under the names, too dark to read.', chip: s => s.f.years && ['ok', 'Read'] },
     16: { k: 'loc', t: 'Nursery', art: A.nursery, d: s => s.f.dolls ? 'The dollhouse, four dolls asleep in their beds. Its little drawer stands open.' : 'A nursery nobody has played in for a hundred years. A dollhouse with four beds, and four dolls in four dresses on the floor. A slate on the wall reads: “Bedtime: eldest first.”', chip: s => s.f.dolls && ['ok', 'Asleep'] },
     17: { k: 'item', t: 'Tower key', art: A.key, d: 'A long iron key with a moth on its bow.' },
     18: { k: 'item', t: 'Music box', art: A.box, d: 'A music box from the dollhouse drawer, with a dancer who has moth wings.', turn: true, back: { art: A.boxBack, d: 'The base of the music box. The engraving is upside down to you.' } },
@@ -213,12 +224,11 @@ CardEscape.run({
       g.sfx('door'); g.f.gate = 1; g.scene('B'); g.deal([13, 14, 15, 16], false); g.say('The gate swings open, and shuts behind you.'); } }),
     6: s => !s.f.bells && { type: 'button', label: 'Walk up the road', run: g => g.miss('Ten steps up the road, the nearest grey one stands up. It is taller than you. You back away, slowly, all the way to the chapel, and it lets you. This time.') },
     13: s => s.sc === 'B' && !s.f.tower && !s.f.heat && { type: 'button', label: 'Cross the hall', run: g => { g.sfx('flutter'); g.miss('You get three steps before a gloved hand, very long and very cold, rests on your shoulder. “Little mouse,” she says, “sit with me by the fire.” You tear free and run for the cellar stairs. She does not follow. She does not need to.'); } },
-    14: s => !s.f.heat && { type: 'pipes', done: false, okSound: 'furnace', base: [3, 12, 6, 5, 6, 9, 10, 9, 3], start: [2, 1, 3, 1, 2, 3, 1, 2, 1], inlet: [6, 8], outlet: [2, 2], prompt: 'Turn the valve pipes so the hot water runs from the furnace (bottom left) up to the nursery (top right), and not to the great hall.',
-      ok: g => { g.f.heat = 1; g.say('The pipes bang and shudder. Upstairs the fire dies to embers and frost creeps up the hall windows. A long sigh comes down through the floor, and then the slow tread of someone very tall, climbing to warmer rooms.'); } },
+    14: s => !s.f.heat && { type: 'button', label: 'Send the hot water to the nursery',
+      run: g => { g.sfx('furnace'); g.f.heat = 1; g.say('The pipes bang and shudder. Upstairs the fire dies to embers and frost creeps up the hall windows. A long sigh comes down through the floor, and then the slow tread of someone very tall, climbing to warmer rooms.'); } },
     16: s => !s.f.dolls && (!s.f.heat ? { type: 'button', label: 'Go up to the nursery', run: g => { g.sfx('nope'); g.say('The nursery is upstairs, and the only stair is in the great hall, past the Countess’s chair.'); } } :
-      { type: 'sequence', prompt: 'Put the four dolls to bed.', options: [{ id: 'dorina', label: 'Put Dorina to bed', sfx: 'click' }, { id: 'agata', label: 'Put Agata to bed', sfx: 'click' }, { id: 'liliya', label: 'Put Liliya to bed', sfx: 'click' }, { id: 'kasia', label: 'Put Kasia to bed', sfx: 'click' }], answer: ['agata', 'kasia', 'dorina', 'liliya'],
-        fail: 'As you lay the doll down, all four of their heads turn, very slowly, to look at you. You take them all out of their beds again, quickly.',
-        ok: g => { g.f.dolls = 1; g.sfx('musicbox'); g.deal([17, 18]); g.say('As the youngest doll lies down, a tune begins somewhere inside the dollhouse and a little drawer slides open. Inside: a long iron key and a music box.'); } }),
+      { type: 'arrange', art: rooms, strips: 4, start: [2, 0, 3, 1], okSound: 'musicbox', prompt: 'Move the dolls between the four little rooms until they lie the way the slate says, left to right.',
+        ok: g => { g.f.dolls = 1; g.deal([17, 18]); g.say('As the youngest doll lies down, a tune begins somewhere inside the dollhouse and a little drawer slides open. Inside: a long iron key and a music box.'); } }),
     18: s => !s.done && { type: 'button', label: 'Wind it', run: g => { g.sfx('musicbox'); g.say('A lullaby, slow and sweet. Far below, the Countess begins to hum along.'); } },
     19: s => !s.f.cold && { type: 'button', label: 'Throw open the shutters', run: g => { g.sfx('door'); g.sfx('flutter'); g.f.cold = 1; g.say('You throw the shutters wide and the mountain night pours in, snow and all. The Countess shrieks and shrinks from it, her moths swirl up like ash, and she flees down the stair to find her fire.'); } },
     20: s => !s.done && (!s.f.cold ? { type: 'button', label: 'Reach for the cage', run: g => { g.sfx('flutter'); g.miss('The Countess steps between you and the cage. She is so tall that she must stoop under the beams. “Mine,” she says, gently, and moths settle on your hands until you let go.'); } } :
@@ -246,13 +256,14 @@ CardEscape.run({
     2: ['The hymn sheet draws the bells by size, in the order you ring them.', 'The biggest bell is the great bell, then the tenor, the treble, and the little bell.', 'Tenor, great, little, treble.'],
     5: ['Lay the whole crest over the gate. Turn it so the crown is at the top, and line it up with the ring.', 'Then ring the bells to clear the road, and push the gate.'],
     13: ['The Countess cannot bear the cold. Make the hall cold: the furnace cellar heats it.'],
-    14: ['Turn the pipes so one line runs from the furnace at bottom left to the nursery at top right.'],
-    16: ['The slate says eldest first. The gallery gives each daughter’s year of birth.', 'Agata 1873, Kasia 1876, Dorina 1879, Liliya 1882.'],
+    14: ['Send the furnace’s hot water up to the nursery instead of the great hall.'],
+    15: ['The small print on the name plates is too dark to read. Shine the lantern across them.'],
+    16: ['The slate says eldest first. The gallery gives each daughter’s year of birth, once you light the plates.', 'Left to right: Agata 1873, Kasia 1876, Dorina 1879, Liliya 1882. Tap two rooms to swap their dolls.'],
     18: ['Turn the music box over. The engraving is upside down: rotate the card to read it.', 'Rotate it twice. The year reads 1869.'],
     19: ['The Countess hates the cold. Open the shutters.'],
     20: ['The Countess sets her locks to her year. The music box engraving gives it, once you read it the right way up.', '1869.']
   },
-  solved: { 4: s => s.f.zora, 3: s => s.f.well, 10: s => s.f.crest || s.f.gate, 2: s => s.f.bells, 5: s => s.f.gate, 13: s => s.f.heat, 14: s => s.f.heat, 16: s => s.f.dolls, 18: s => s.done, 19: s => s.f.cold, 20: s => s.done },
+  solved: { 4: s => s.f.zora, 3: s => s.f.well, 10: s => s.f.crest || s.f.gate, 2: s => s.f.bells, 5: s => s.f.gate, 13: s => s.f.heat, 14: s => s.f.heat, 15: s => s.f.years, 16: s => s.f.dolls, 18: s => s.done, 19: s => s.f.cold, 20: s => s.done },
 
   intro: {
     art: A.cover,

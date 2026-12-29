@@ -59,7 +59,7 @@ const A = {
   copier: s => office() + `<path d="M40 62H16l4-6h20z" fill="#c8cac6"/><path d="M18 58h22" stroke="${PAPER}" stroke-width="3"/><path d="M120 54h24l-4 6h-20z" fill="#c8cac6"/>` +
     `<rect x="38" y="24" width="84" height="8" rx="2" fill="#b8bab6"/><rect x="40" y="30" width="80" height="58" rx="4" fill="#d8dad6" stroke="#9a9c98"/>` + rep(2, i => `<path d="M44 ${62 + i * 12}h72" stroke="#9a9c98"/>`) +
     `<rect x="94" y="36" width="22" height="9" fill="${s.f.copy ? '#2e7a3a' : '#a02a1e'}"/><text x="105" y="42.5" font-size="5" text-anchor="middle" fill="#fff" ${M}>${s.f.copy ? 'READY' : 'JAM'}</text>` +
-    (s.f.copy ? `<path d="M124 53h16" stroke="${PAPER}" stroke-width="3"/>` : `<path d="M62 32l6-6 4 5 6-4 3 6" stroke="${PAPER}" stroke-width="2" fill="${PAPER}"/>`) +
+    (s.f.copy ? `<path d="M124 53h16" stroke="${PAPER}" stroke-width="3"/>` : `<path d="M62 32l6-6 4 5 6-4 3 6" stroke="${PAPER}" stroke-width="2" fill="${PAPER}"/><path d="M103 62l9-6 3 6z" fill="${PAPER}" stroke="${GREY}" stroke-width=".4"/>`) +
     `<rect x="48" y="65" width="16" height="12" fill="${YEL}"/><text x="56" y="70" font-size="3.4" text-anchor="middle" fill="${INK}" ${M}>KICK</text><text x="56" y="74.5" font-size="3.4" text-anchor="middle" fill="${INK}" ${M}>HERE</text>`,
   officeDoor: s => office() + (s.f.office ? `<rect x="50" y="12" width="60" height="78" fill="#2a2420"/><path d="M50 12l16 6v66l-16 6z" fill="#a8875a"/><rect x="84" y="30" width="12" height="9" fill="#fff" stroke="${RED}"/>` :
     `<rect x="50" y="12" width="60" height="78" fill="#a8875a" stroke="${DDESK}" stroke-width="2"/><rect x="60" y="22" width="40" height="13" fill="${GOLD}"/><text x="80" y="28" font-size="4.4" text-anchor="middle" fill="${INK}" ${SANS} font-weight="700">GARY PRUITT</text><text x="80" y="33" font-size="3.2" text-anchor="middle" fill="${INK}" ${SANS}>BRANCH MANAGER</text>` +
@@ -134,6 +134,12 @@ const A = {
 };
 
 /* the crew's sideways glance: a free nudge toward the next thing to try */
+/* Gary's answer sheet, whole: the door puzzle cuts it into four strips */
+const SHEET = [['AN', 'FR', '5'], ['SW', 'ONT', '2'], ['ER', 'DO', '8'], ['S!', 'OR', '3']];
+const sheet = () => `<rect width="160" height="110" fill="#f6e27a"/><text x="80" y="9" font-size="4.4" text-anchor="middle" fill="${INK}" ${M}>ANSWER KEY · DO NOT SHOW CONTESTANT · DR. GLUE</text><path d="M6 12h148M6 98h148" stroke="${INK}" stroke-width=".6"/>` +
+  SHEET.map(([a, b, d], i) => { const x = 20 + i * 40; return `<text x="${x}" y="30" font-size="11" text-anchor="middle" fill="${INK}" ${M} font-weight="700">${a}</text><text x="${x}" y="52" font-size="11" text-anchor="middle" fill="${INK}" ${M} font-weight="700">${b}</text><text x="${x}" y="88" font-size="24" text-anchor="middle" fill="${RED}" ${M} font-weight="700">${d}</text>`; }).join('') +
+  `<path d="M14 62q66 8 132-2" stroke="${BLUE}" stroke-width="1.2" fill="none"/><text x="150" y="106" font-size="4.4" text-anchor="end" fill="${BLUE}" ${M}>(shredded for security)</text>`;
+
 const nudge = f => !f.env ? 'You look at the camera. Ray, behind it, glances toward reception.' :
   !f.copy ? 'You look at the camera. The camera slowly pans to the photocopier.' :
   !f.read ? 'You look at the camera. Ray tilts his head, all the way over, at the photocopy in your hand.' :
@@ -162,6 +168,7 @@ CardEscape.run({
   title: 'Mandatory Fun',
   tagline: 'An office comedy escape room played with cards',
   logo: '<svg viewBox="0 0 64 56" aria-hidden="true"><g transform="rotate(-6 32 26)"><rect x="12" y="6" width="40" height="40" fill="#f5d04a"/><text x="32" y="31" font-size="14" text-anchor="middle" font-family="Courier Prime, monospace" font-weight="700" fill="#1e2430">FUN</text></g></svg>',
+  saveVersion: 2,
   mistakeWord: 'cringes',
   mistakeNoun: 'caught on camera',
   ratingName: 'gold stars',
@@ -224,13 +231,14 @@ CardEscape.run({
   },
 
   panels: {
-    2: s => !s.done && { type: 'code', chars: 'digits', answer: '5283', prompt: 'The padlock on the chain: four number wheels.', fail: 'The padlock does not budge. Behind you, the documentary crew slowly zooms in on your face.', ok: g => { g.sfx('click'); g.win(); } },
+    2: s => !s.done && (!s.f.strips ? { type: 'button', label: 'Rattle the padlock', run: g => { g.sfx('nope'); g.say('Four number wheels, and you have no idea what they want. Behind you, the documentary crew slowly zooms in on your face.'); } } :
+      { type: 'arrange', art: sheet, strips: 4, start: [2, 0, 3, 1], prompt: 'Lay the four strips of Gary’s answer sheet out against the door glass, in order.', ok: g => { g.sfx('click'); g.say('ANSWERS! FRONT DOOR: 5, 2, 8, 3. You spin the wheels.'); g.win(); } }),
     3: s => !s.f.env && { type: 'button', label: 'Talk to Priya', run: g => { g.f.env = 1; g.deal([10]); g.say('“He told me to give this to the contestant.” Priya hands you the envelope. “I’m leaving in three weeks, by the way. Don’t tell him.”'); } },
     4: s => !s.f.opener && { type: 'button', label: 'Talk to Denise', run: g => { g.sfx('nope'); g.say(g.f.copy ? 'Denise doesn’t look up. Then she glances at the photocopy in your hand, and her mouth twitches. Almost a smile.' : '“I’m not playing,” says Denise, without looking up. “I didn’t play the scavenger hunt. I didn’t play the murder mystery. I’m not playing this.”'); } },
     5: s => !s.f.key && (s.f.met ? { type: 'button', label: 'Pop some bubble wrap', run: g => { g.sfx('pop'); g.say('Deeply satisfying. Not effective. You would need something sharp to get through it.'); } } :
       { type: 'button', label: 'Talk to Wendell', run: g => { g.f.met = 1; g.say('“As Fenwick’s Wellness Champion and Gary’s most trusted employee, I’m sitting this one out to supervise.” Lunge. “Also, someone has bubble-wrapped my entire desk, and I am choosing to be the bigger man.”'); } }),
-    6: s => !s.f.copy && { type: 'pipes', done: false, okSound: 'copier', base: [10, 6, 9, 12, 6, 10, 3, 9, 5], start: [2, 1, 3, 1, 2, 1, 3, 1, 2], inlet: [3, 8], outlet: [5, 2], prompt: 'Clear the jam: turn the rollers so the paper runs from the tray (left) to the output (right).',
-      ok: g => { g.f.copy = 1; g.deal([11]); g.say('The photocopier whirrs, thinks about it, and prints one copy of whatever Gary left on the glass. It comes out upside down.'); } },
+    6: s => !s.f.copy && { type: 'search', prompt: 'Clear the jam: pull out every scrap of stuck paper, then give it the traditional treatment.', spots: [{ x: 70, y: 29, r: 8 }, { x: 110, y: 60, r: 7 }, { x: 56, y: 71, r: 9, sfx: 'pop' }], tries: 4, nothing: 'Just beige plastic.', fail: 'You prod the photocopier all over. It beeps at you, offended. Ray, behind the camera, mimes a kick.',
+      ok: g => { g.sfx('copier'); g.f.copy = 1; g.deal([11]); g.say('The photocopier whirrs, thinks about it, and prints one copy of whatever Gary left on the glass. It comes out upside down.'); } },
     7: s => s.sc === 'A' && (s.f.office ? { type: 'goto', label: 'Go into Gary’s office', scene: 'B' } : { type: 'button', label: 'Try the door', run: g => { g.sfx('nope'); g.say('Locked. Through the blinds you can see a mini basketball hoop and a framed photo of Gary.'); } }),
     8: s => !s.done && { type: 'button', label: 'Look at the camera', run: g => { g.sfx('sting'); g.say(nudge(g.f)); } },
     14: s => !s.f.desk && { type: 'button', label: 'Search the desk', run: g => { g.f.desk = 1; g.deal([18]); g.say('In the drawer, under a stack of Gary Bucks (each one good for one hug, from Gary): a sheet of paper with holes cut in it. Gary’s org chart.'); } },
@@ -256,7 +264,7 @@ CardEscape.run({
 
   hints: {
     3: ['Priya at reception has something for “the contestant”.'],
-    6: ['Clear the paper jam: turn the rollers so one path runs from the tray on the left to the output on the right.'],
+    6: ['Look for paper where paper shouldn’t be: one crumpled sheet on top, one corner poking out of a seam.', 'Then do what the yellow sticker says.'],
     11: ['It came out upside down. Rotate the photocopy until you can read Gary’s note.'],
     4: ['Denise isn’t playing. But she might enjoy that photocopy of Gary’s face.', 'Drag the photocopy onto Denise.'],
     5: ['Gary trusts Wendell most. Something is under all that bubble wrap.', 'Cut through the bubble wrap with Denise’s letter opener.'],
@@ -267,7 +275,7 @@ CardEscape.run({
     17: ['The keycard from the filing cabinet opens the warehouse.'],
     20: ['Talk to Dr. Glue.'],
     21: ['Hal won’t drive the forklift, but you can. His card shows the four steps, numbered.', 'Drive forward, raise the forks, reverse, lower the forks.'],
-    2: ['The combination was on Gary’s answer sheet, which is now four shredded strips.', 'Put the strips side by side so the words read properly. The digits under them, in that order, are the combination.', '5283.']
+    2: ['The combination was on Gary’s answer sheet, which is now four shredded strips.', 'Once you have the strips, open the front door and put them back in order. The words should read ANSWERS! and FRONT DOOR.', 'Left to right: AN, SW, ER, S!. The combination is 5283.']
   },
   solved: { 3: s => s.f.env, 6: s => s.f.copy, 11: s => s.f.read, 4: s => s.f.opener, 5: s => s.f.key, 7: s => s.f.office, 14: s => s.f.desk, 15: s => s.f.chart, 16: s => s.f.cab, 17: s => s.f.wh, 20: s => s.f.gary, 21: s => s.f.strips, 2: s => s.done },
 
