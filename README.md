@@ -252,6 +252,35 @@ When a rework changes a story's puzzles, raise its `saveVersion` (it starts at 1
 
 `node tools/variety.js` prints how many stories use each type today.
 
+## Learning rooms
+
+A learning room is a story whose puzzles are the lesson: you can only open its locks by using the idea it teaches. They sit on their own **Learn** shelf on the home page. The first is **The Lamp Code** (`stories/lamp-code/`), on binary numbers. It is a pilot: the point is to find out whether people learn from it before building more.
+
+### Rules for writing one
+
+- **The puzzle is the idea.** In The Lamp Code you read binary to get the chest word, compare binary numbers to shelve the tide tables, and write a number in binary to signal the boat. A trivia question in front of a lock teaches very little.
+- **Wrong answers explain.** A `fail` or `nothing` message says what to check, not just "no".
+- **Hints teach.** The first hint gives the idea, the second works an example, the last gives the answer.
+- **Keep it short:** 10–15 minutes and a single room.
+- **Get the facts right.** Unlike a story, a learning room has to be correct. Say where facts come from when they are not common knowledge.
+
+### The `learn` option
+
+Add a `learn` block to the story:
+
+```js
+learn: {
+  ideas: ['One sentence for each idea the room used, shown at the end under "What you just did".'],
+  quiz: [{ q: 'Question', options: ['A', 'B', 'C', 'D'], a: 1, why: 'Shown with the answers at the end.' }]
+}
+```
+
+With a `quiz`, the intro offers a quick check before playing (it can be skipped), and the end screen offers the same questions again, then shows the right answers, the reasons, and the before and after scores. Use three or four questions that test the ideas, not the story. Scores are kept only in the player's browser.
+
+In `stories/stories.js`, give the entry `learn: 'Subject · topic'`. That puts it on the Learn shelf, with the subject as a tag.
+
+Learning rooms are left out of `tools/variety.js`: their puzzles are chosen to fit the idea, not to vary the library.
+
 ## Deploying
 
 GitHub Pages serves the `main` branch from the repository root. The empty `.nojekyll` file tells Pages to serve the files as they are.

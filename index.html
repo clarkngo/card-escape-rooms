@@ -13,6 +13,7 @@
 .lib{padding-block:clamp(28px,6vw,64px) 24px}
 .lib h1{font-size:clamp(36px,7vw,56px)}
 .lib p{max-width:60ch;color:var(--mut);font-size:17px;margin:12px 0 0}
+.lib a{color:var(--ink)}
 .shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:24px;padding-block:24px 72px}
 .story{display:grid;grid-template-rows:auto auto 1fr auto;gap:10px;padding:12px;border-radius:16px;background:var(--card);color:var(--cink);text-decoration:none;box-shadow:inset 0 1px 0 #fff9,0 14px 30px #0009;transition:transform .2s}
 .story:hover,.story:focus-visible{transform:translateY(-6px) rotate(-1deg)}
@@ -24,6 +25,9 @@
 .meta span{padding:4px 10px;border-radius:999px;background:#dce7dd}
 .meta .done{background:var(--acc);color:#fff}
 .meta .go{margin-left:auto;font-weight:600;font-size:15px}
+.meta .topic{background:#f2e2b8}
+.learn h2{font-size:clamp(28px,5vw,40px)}
+.learn>p{max-width:60ch;color:var(--mut);font-size:17px;margin:8px 0 0}
 .write{display:grid;place-content:center;gap:10px;text-align:center;padding:28px;border-radius:16px;border:2px dashed #ffffff40;color:var(--ink);text-decoration:none;min-height:320px}
 .write b{font:600 24px/1.1 var(--fd)}
 .write span{color:var(--mut)}
@@ -36,9 +40,15 @@ footer a{color:inherit}
 <header class="wrap lib">
   <h1>Card Escape Rooms</h1>
   <p>Escape-room games played with cards, right in your browser. Pick a story, flip and search the cards, drag items onto places, crack the locks and get out.</p>
+  <p>New: <a href="#learn-h">Learn rooms</a>, where the puzzles teach a real idea.</p>
 </header>
 <main class="wrap">
   <div id="shelf" class="shelf" aria-label="Stories"></div>
+  <section class="learn" aria-labelledby="learn-h">
+    <h2 id="learn-h">Learn</h2>
+    <p>Rooms where the puzzles are the lesson: you can only open the locks by using the idea. Each one has a short check before and after, so you can see what stuck.</p>
+    <div id="learnShelf" class="shelf"></div>
+  </section>
 </main>
 <footer class="wrap">Every story runs on the same small engine. <a href="https://github.com/clarkngo/card-escape-rooms">Source on GitHub</a>.</footer>
 <script src="stories/stories.js"></script>
@@ -54,13 +64,15 @@ footer a{color:inherit}
     } catch (e) {}
     return '';
   };
-  document.getElementById('shelf').innerHTML = window.STORIES.map(s => `
+  const card = s => `
     <a class="story" href="${s.path}">
       <div class="art">${s.cover}</div>
       <h2>${s.title}</h2>
       <p>${s.blurb}</p>
-      <div class="meta"><span>${s.length}</span><span>${s.cards} cards</span>${status(s.id)}<b class="go">Play</b></div>
-    </a>`).join('') + `
+      <div class="meta">${s.learn ? `<span class="topic">${s.learn}</span>` : ''}<span>${s.length}</span><span>${s.cards} cards</span>${status(s.id)}<b class="go">Play</b></div>
+    </a>`;
+  document.getElementById('learnShelf').innerHTML = window.STORIES.filter(s => s.learn).map(card).join('');
+  document.getElementById('shelf').innerHTML = window.STORIES.filter(s => !s.learn).map(card).join('') + `
     <a class="write" href="https://github.com/clarkngo/card-escape-rooms#writing-a-story">
       <b>Write your own</b>
       <span>Copy the example story folder, change the cards and puzzles, and add it to the shelf.</span>
