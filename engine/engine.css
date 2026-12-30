@@ -191,3 +191,16 @@ body.dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
 .arr.ok{outline:3px solid #2f9a5a;outline-offset:3px}
 .pn .sub{opacity:.75;font-size:.9em}
 @media (prefers-reduced-motion:reduce){.rings .hit.new,.rings .no{animation:none}.strip{transition:none}}
+
+/* learning rooms: the quick check and the debrief */
+.qz{margin:0 0 16px;padding-left:22px;display:grid;gap:14px}
+.qz p{margin:0 0 6px;font-weight:600}
+.qo{display:flex;flex-wrap:wrap;gap:6px}
+.qo button{min-height:40px;padding:6px 12px;border-radius:10px;border:2px solid #0002;background:#fff;color:inherit;font:15px var(--fb);cursor:pointer}
+.qo button.on{border-color:var(--acc);background:#dce7dd}
+.qo button.ok{border-color:#2e7a3a;background:#d4ecd8}
+.qo button.no{border-color:#a8322a;background:#f4d8d4}
+.qo button:disabled{cursor:default;opacity:1}
+.fa .btn:disabled{opacity:.45;cursor:default}
+.qz .why{margin:6px 0 0;font-weight:400;font-size:15px}
+.ideas{margin:4px 0 14px;padding-left:20px;display:grid;gap:6px;font-size:15px}

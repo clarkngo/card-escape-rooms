@@ -1,5 +1,6 @@
 /*
   The story library. Add one entry per story folder.
+  A learning room also has learn: 'Subject · topic'; the home page shelves it under Learn.
   id must match the id passed to CardEscape.run() in that story's story.js
   (the library uses it to show "In progress" or your escape time).
 */
@@ -309,5 +310,15 @@ window.STORIES = [
     length: '5–10 min',
     cards: 8,
     cover: '<svg viewBox="0 0 160 110" aria-hidden="true"><rect width="160" height="110" fill="#2a1830"/><rect x="58" y="16" width="44" height="80" rx="2" fill="#5e3722"/><rect x="63" y="22" width="15" height="30" fill="#6d4129"/><rect x="82" y="22" width="15" height="30" fill="#6d4129"/><rect x="63" y="58" width="15" height="32" fill="#6d4129"/><rect x="82" y="58" width="15" height="32" fill="#6d4129"/><circle cx="99" cy="60" r="2.5" fill="#d9b24c"/><rect x="108" y="48" width="12" height="16" rx="2" fill="#2a2a2e"/><path d="M58 96 40 110h80l-18-14z" fill="#e7c46a" opacity=".25"/></svg>'
+  },
+  {
+    id: 'lamp-code',
+    path: 'stories/lamp-code/',
+    title: 'The Lamp Code',
+    learn: 'Computer science · binary numbers',
+    blurb: 'A lighthouse keeper talks to boats with five lamps worth 16, 8, 4, 2 and 1. Read her code, put it in order and write it yourself to bring a fishing boat home through a storm.',
+    length: '10–15 min',
+    cards: 9,
+    cover: '<svg viewBox="0 0 160 110" aria-hidden="true"><rect width="160" height="110" fill="#0f1b2e"/><circle cx="20" cy="12" r=".8" fill="#fff"/><circle cx="120" cy="8" r=".8" fill="#fff"/><circle cx="142" cy="30" r=".8" fill="#fff"/><path d="M72 28l88-16v26z" fill="#ffd75a" opacity=".2"/><rect y="84" width="160" height="26" fill="#16344f"/><path d="M58 92l6-60h16l6 60z" fill="#e8e0d0"/><path d="M60 72h24M62 52h20" stroke="#c2412f" stroke-width="6"/><rect x="62" y="22" width="20" height="10" fill="#1e2a3e" stroke="#c8a04a"/><circle cx="65" cy="27" r="1.6" fill="#ffd75a"/><circle cx="68.6" cy="27" r="1.6" fill="#3a465a"/><circle cx="72.2" cy="27" r="1.6" fill="#3a465a"/><circle cx="75.8" cy="27" r="1.6" fill="#ffd75a"/><circle cx="79.4" cy="27" r="1.6" fill="#ffd75a"/><path d="M60 22h24l-12-8z" fill="#3a465a"/><path d="M110 92h24l-4 6h-16z" fill="#d8d0c0"/><circle cx="118" cy="86" r="1.6" fill="#ffd75a"/></svg>'
   }
 ];

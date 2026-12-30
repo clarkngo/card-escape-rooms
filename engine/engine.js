@@ -404,7 +404,14 @@ function run(S) {
   let alDrag = null;
   function introHTML() {
     const I = S.intro;
-    return `<div class="fl"><div class="fr">${I.art ? `<div class="art big">${svg(I.art())}</div>` : ''}<h2 id="ftitle" style="font-size:clamp(28px,6vw,38px)">${I.title || S.title}</h2><p class="fd" style="margin-top:10px">${I.text}</p><ul class="how">${(I.how || HOW).map(([d, t]) => `<li>${svg(`<path d="${d}" fill="none" stroke="#c8793d" stroke-width="2" stroke-linejoin="round"/>`, '0 0 22 22')}<span>${t}</span></li>`).join('')}</ul><div class="fa">${btn('begin', I.button || 'Turn the first card', 'go')}</div></div><div class="bk"></div></div>`;
+    return `<div class="fl"><div class="fr">${I.art ? `<div class="art big">${svg(I.art())}</div>` : ''}<h2 id="ftitle" style="font-size:clamp(28px,6vw,38px)">${I.title || S.title}</h2><p class="fd" style="margin-top:10px">${I.text}</p><ul class="how">${(I.how || HOW).map(([d, t]) => `<li>${svg(`<path d="${d}" fill="none" stroke="#c8793d" stroke-width="2" stroke-linejoin="round"/>`, '0 0 22 22')}<span>${t}</span></li>`).join('')}</ul><div class="fa">${Q && !st.pre ? btn('quizPre', 'Quick check first', 'go') + btn('begin', 'Skip it and play', 'alt') : btn('begin', I.button || 'Turn the first card', 'go')}</div></div><div class="bk"></div></div>`;
+  }
+  /* learning rooms: the same few questions before and after, so a player can see what the room taught */
+  const L = S.learn, Q = L && L.quiz, score = a => a ? a.filter((v, i) => v === Q[i].a).length : null;
+  function quizHTML() {
+    const post = ui.qz === 'post', shown = post && st.post, A = shown ? st.post : ui.qa, all = Q.every((_, i) => A[i] != null);
+    const head = post ? (shown ? `Before: ${st.pre ? score(st.pre) + ' of ' + Q.length : 'skipped'} · Now: ${score(st.post)} of ${Q.length}` : 'The same questions as at the start. What stuck?') : 'A few quick questions before you play. Guess if you are not sure: this shows what the room teaches, not how good you are. The answers come at the end.';
+    return `<div class="fl"><div class="fr"><p class="kick">${post ? 'After' : 'Before'} you play</p><h2 id="ftitle">${post ? (shown ? 'How you did' : 'Check what stuck') : 'Quick check'}</h2><p class="fd" style="margin-top:8px">${head}</p><ol class="qz">${Q.map((q, i) => `<li><p>${q.q}</p><div class="qo" role="group" aria-label="Question ${i + 1}">${q.options.map((o, j) => `<button data-act="qpick" data-q="${i}" data-v="${j}" class="${A[i] === j ? 'on' : ''}${shown && j === q.a ? ' ok' : ''}${shown && A[i] === j && j !== q.a ? ' no' : ''}" aria-pressed="${A[i] === j}"${shown ? ' disabled' : ''}>${o}</button>`).join('')}</div>${shown ? `<p class="why">${A[i] === q.a ? 'Right. ' : 'Not quite. '}${q.why}</p>` : ''}</li>`).join('')}</ol><div class="fa">${shown ? btn('qback', 'Back', 'go') : `<button class="btn go" data-act="qdone"${all ? '' : ' disabled'}>${post ? 'Check my answers' : 'Done, start playing'}</button>`}${post && !shown ? btn('qback', 'Not now', 'alt') : ''}</div></div><div class="bk"></div></div>`;
   }
   function rating() {
     if (S.rating) return S.rating(st);
@@ -412,7 +419,7 @@ function run(S) {
   }
   function endHTML() {
     const E = S.end, r = rating(), icon = S.ratingIcon || star;
-    return `<div class="fl"><div class="fr"><div class="fh"><span class="no">${E.no}</span><h2 id="ftitle">${E.title}</h2><span class="kd">The end</span></div>${E.art ? `<div class="art big">${svg(E.art())}</div>` : ''}<p class="fd">${E.text}</p><div class="rate" aria-label="${r} of 3 ${S.ratingName || 'stars'}">${[0, 1, 2].map(i => icon(i < r)).join('')}</div><div class="res"><div><b>${fmt(st.el)}</b><span>time</span></div><div><b>${st.mis}</b><span>${S.mistakeWord ? S.mistakeWord + ' ' : 'wrong '}${S.mistakeNoun || 'codes'}</span></div><div><b>${st.hn}</b><span>hints</span></div></div><div class="fa">${btn('doReset', 'Play again', 'go')}<a class="btn alt" style="display:inline-grid;place-items:center;text-decoration:none" href="${S.home || '../../'}">All stories</a></div></div><div class="bk"></div></div>`;
+    return `<div class="fl"><div class="fr"><div class="fh"><span class="no">${E.no}</span><h2 id="ftitle">${E.title}</h2><span class="kd">The end</span></div>${E.art ? `<div class="art big">${svg(E.art())}</div>` : ''}<p class="fd">${E.text}</p><div class="rate" aria-label="${r} of 3 ${S.ratingName || 'stars'}">${[0, 1, 2].map(i => icon(i < r)).join('')}</div><div class="res"><div><b>${fmt(st.el)}</b><span>time</span></div><div><b>${st.mis}</b><span>${S.mistakeWord ? S.mistakeWord + ' ' : 'wrong '}${S.mistakeNoun || 'codes'}</span></div><div><b>${st.hn}</b><span>hints</span></div></div>${L ? `<p class="kick">What you just did</p><ul class="ideas">${L.ideas.map(t => `<li>${t}</li>`).join('')}</ul>` + (Q ? `<p class="fd">${st.post ? `Quick check: ${st.pre ? score(st.pre) + ' of ' + Q.length + ' before, ' : ''}${score(st.post)} of ${Q.length} after.` : 'Now try the quick check again, to see what stuck.'}</p>` : '') : ''}<div class="fa">${Q ? btn('quizPost', st.post ? 'See the answers' : 'Check what stuck', 'go') : ''}${btn('doReset', 'Play again', Q ? 'alt' : 'go')}<a class="btn alt" style="display:inline-grid;place-items:center;text-decoration:none" href="${S.home || '../../'}">All stories</a></div></div><div class="bk"></div></div>`;
   }
   /* a room's chapter card, shown once, the first time the player arrives in it */
   const chapterDue = () => st.on && !st.done && S.scenes[st.sc].chapter && !(st.ch || {})[st.sc];
@@ -426,7 +433,7 @@ function run(S) {
   function renderOv() {
     const ov = $('#ov'), fc = $('#fc');
     let h = '';
-    if (!st.on) h = introHTML(); else if (st.done) h = endHTML(); else if (chapterDue()) h = chapterHTML(); else if (ui.focus === 'reset') h = resetHTML(); else if (ui.focus === 'align') h = alignHTML(); else if (ui.focus === 'reveal') h = revealHTML(); else if (ui.focus === 'use') h = useHTML(); else if (ui.focus) h = focusHTML(ui.focus);
+    if (!st.on) h = ui.qz === 'pre' ? quizHTML() : introHTML(); else if (st.done) h = ui.qz === 'post' ? quizHTML() : endHTML(); else if (chapterDue()) h = chapterHTML(); else if (ui.focus === 'reset') h = resetHTML(); else if (ui.focus === 'align') h = alignHTML(); else if (ui.focus === 'reveal') h = revealHTML(); else if (ui.focus === 'use') h = useHTML(); else if (ui.focus) h = focusHTML(ui.focus);
     ui.shake = false;
     if (!h) { ov.hidden = true; fc.innerHTML = ''; return; }
     const was = ov.hidden; ov.hidden = false; fc.innerHTML = h; fc.setAttribute('aria-labelledby', 'ftitle');
@@ -507,6 +514,11 @@ function run(S) {
     switch (a) {
       case 'begin': sfx('flip'); st.on = true; t0 = performance.now(); if (S.start.say) say(S.start.say); render(); break;
       case 'close': close(); break;
+      case 'quizPre': sfx('flip'); ui.qz = 'pre'; ui.qa = []; render(); break;
+      case 'quizPost': sfx('flip'); ui.qz = 'post'; ui.qa = []; render(); break;
+      case 'qpick': if (!ui.qz || (ui.qz === 'post' && st.post)) return; sfx('click'); ui.qa[+d.q] = +d.v; renderOv(); $(`[data-act=qpick][data-q="${d.q}"][data-v="${d.v}"]`)?.focus({ preventScroll: true }); break;
+      case 'qdone': if (!Q.every((_, k) => ui.qa[k] != null)) return; if (ui.qz === 'pre') { st.pre = [...ui.qa]; ui.qz = null; save(); return act('begin', {}); } st.post = [...ui.qa]; sfx('good'); save(); render(); break;
+      case 'qback': ui.qz = null; render(); break;
       case 'chapter': sfx('flip'); (st.ch || (st.ch = {}))[st.sc] = 1; ui.focus = null; render(); break;
       case 'mute': setMute(!muted); if (!muted) sfx('click'); ambSync(); break;
       case 'amb': setAmb(!ambOn); sfx('click'); ambSync(); break;

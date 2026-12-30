@@ -5,6 +5,7 @@
     - at most one code lock;
     - at most one of the most common types (sequence or pipes);
     - at least one type that fewer than a quarter of the stories use.
+  Learning rooms (a story with a learn: { } block) are left out: their puzzles are chosen to fit the idea they teach.
 
   node tools/variety.js             table of every story, then how many stories use each type
   node tools/variety.js my-story    check one story; exits 1 if it is over budget
@@ -26,7 +27,9 @@ const TYPES = {
 };
 const COMMON = ['sequence', 'pipes'];
 
-const stories = fs.readdirSync(root).filter(d => fs.existsSync(path.join(root, d, 'story.js'))).sort();
+const all = fs.readdirSync(root).filter(d => fs.existsSync(path.join(root, d, 'story.js'))).sort();
+const isLearn = id => /^\s+learn: \{/m.test(fs.readFileSync(path.join(root, id, 'story.js'), 'utf8'));
+const stories = all.filter(id => !isLearn(id));
 const count = {};
 for (const id of stories) {
   const src = fs.readFileSync(path.join(root, id, 'story.js'), 'utf8');
@@ -48,6 +51,7 @@ function problems(id) {
 
 const only = process.argv[2];
 if (only) {
+  if (all.includes(only) && isLearn(only)) { console.log(`${only} is a learning room, so it is not held to the story budget.`); process.exit(0); }
   if (!count[only]) { console.error(`No story called "${only}". Stories: ${stories.join(', ')}`); process.exit(2); }
   const p = problems(only);
   console.log(only + ': ' + Object.entries(count[only]).filter(([, n]) => n).map(([t, n]) => `${t} ${n}`).join(', '));
