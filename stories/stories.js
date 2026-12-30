@@ -320,5 +320,36 @@ window.STORIES = [
     length: '10–15 min',
     cards: 9,
     cover: '<svg viewBox="0 0 160 110" aria-hidden="true"><rect width="160" height="110" fill="#0f1b2e"/><circle cx="20" cy="12" r=".8" fill="#fff"/><circle cx="120" cy="8" r=".8" fill="#fff"/><circle cx="142" cy="30" r=".8" fill="#fff"/><path d="M72 28l88-16v26z" fill="#ffd75a" opacity=".2"/><rect y="84" width="160" height="26" fill="#16344f"/><path d="M58 92l6-60h16l6 60z" fill="#e8e0d0"/><path d="M60 72h24M62 52h20" stroke="#c2412f" stroke-width="6"/><rect x="62" y="22" width="20" height="10" fill="#1e2a3e" stroke="#c8a04a"/><circle cx="65" cy="27" r="1.6" fill="#ffd75a"/><circle cx="68.6" cy="27" r="1.6" fill="#3a465a"/><circle cx="72.2" cy="27" r="1.6" fill="#3a465a"/><circle cx="75.8" cy="27" r="1.6" fill="#ffd75a"/><circle cx="79.4" cy="27" r="1.6" fill="#ffd75a"/><path d="M60 22h24l-12-8z" fill="#3a465a"/><path d="M110 92h24l-4 6h-16z" fill="#d8d0c0"/><circle cx="118" cy="86" r="1.6" fill="#ffd75a"/></svg>'
+  },
+  {
+    id: 'waggle-dance',
+    path: 'stories/waggle-dance/',
+    title: 'The Waggle Dance',
+    learn: 'Nature · how bees share directions',
+    blurb: 'A honeybee comes home and dances the way to a meadow nobody has mapped. Watch her without disturbing her, find the sun and read the dance on a map before the mowers come at dawn.',
+    length: '10–15 min',
+    cards: 7,
+    cover: '<svg viewBox="0 0 160 110" aria-hidden="true"><rect width="160" height="110" fill="#f2c890"/><circle cx="26" cy="70" r="14" fill="#ffe08a"/><path d="M0 74q40-14 80-4t80-8v48H0z" fill="#5a8a44"/><path d="M0 86q50-10 100 0t60-4v28H0z" fill="#7aa45a"/><rect x="98" y="58" width="22" height="20" fill="#f4eedc" stroke="#5a3c20"/><path d="M96 58h26l-13-8z" fill="#8a6038"/><path d="M60 46q14-12 28 0" stroke="#2a2418" stroke-width=".7" fill="none" stroke-dasharray="1.5 1.5"/><ellipse cx="56" cy="48" rx="6" ry="3.4" fill="#e8b440"/><path d="M54 45v6M57 45v6" stroke="#2a2418" stroke-width="1.2"/><circle cx="62" cy="48" r="2.2" fill="#2a2418"/><ellipse cx="54" cy="44" rx="3.4" ry="2" fill="#fff" opacity=".8"/></svg>'
+  },
+  {
+    id: 'tower-clock',
+    path: 'stories/tower-clock/',
+    title: 'The Tower Clock',
+    learn: 'Technology · levers and gears',
+    blurb: 'New Year’s Eve, 1899, and the town hall clock has stopped. Balance a lever, cut a gear with the right number of teeth and work out which way every wheel turns, in time to ring midnight.',
+    length: '10–15 min',
+    cards: 7,
+    cover: '<svg viewBox="0 0 160 110" aria-hidden="true"><rect width="160" height="110" fill="#141826"/><circle cx="20" cy="12" r=".8" fill="#fff"/><circle cx="130" cy="20" r=".8" fill="#fff"/><circle cx="146" cy="8" r=".8" fill="#fff"/><rect x="60" y="16" width="40" height="94" fill="#4a4640"/><path d="M56 16h48l-24-14z" fill="#34302c"/><circle cx="80" cy="40" r="15" fill="#f2ead6" stroke="#8a6420" stroke-width="1.4"/><path d="M80 40v8M80 40l9 0" stroke="#221c14" stroke-width="1.4" stroke-linecap="round"/><circle cx="124" cy="78" r="16" fill="none" stroke="#d0a040" stroke-width="4" stroke-dasharray="3 2"/><circle cx="104" cy="96" r="9" fill="none" stroke="#d0a040" stroke-width="3" stroke-dasharray="2.4 1.6"/><rect y="98" width="160" height="12" fill="#0c0e16"/></svg>'
+  },
+  {
+    id: 'sorting-machine',
+    path: 'stories/sorting-machine/',
+    title: 'The Sorting Machine',
+    learn: 'AI · how machines learn from examples',
+    blurb: 'An orchard’s sorting robot learned “ripe” from last year’s photos and is throwing the whole crop away. Find out what it really learned, retrain it and test it before the market truck leaves.',
+    length: '10–15 min',
+    cards: 7,
+    cover: '<svg viewBox="0 0 160 110" aria-hidden="true"><rect width="160" height="110" fill="#2e3a36"/><rect x="0" y="70" width="160" height="10" fill="#3a3a3a"/><rect x="64" y="6" width="32" height="10" rx="2" fill="#5a6468"/><path d="M80 16v14l24 16" stroke="#9aa4a8" stroke-width="6" stroke-linecap="round" fill="none"/><rect x="98" y="42" width="16" height="12" rx="2" fill="#5a6468"/><circle cx="106" cy="48" r="3" fill="#7af0b0"/><circle cx="30" cy="63" r="7" fill="#c8302a"/><circle cx="56" cy="63" r="7" fill="#8ab83a"/><circle cx="106" cy="63" r="7" fill="#8ab83a"/><circle cx="132" cy="63" r="7" fill="#c8302a"/><rect x="4" y="84" width="40" height="22" fill="#3a5a2a"/><rect x="116" y="84" width="40" height="22" fill="#5a3a22"/></svg>'
   }
 ];
+
