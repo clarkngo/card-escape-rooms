@@ -254,7 +254,14 @@ When a rework changes a story's puzzles, raise its `saveVersion` (it starts at 1
 
 ## Learning rooms
 
-A learning room is a story whose puzzles are the lesson: you can only open its locks by using the idea it teaches. They sit on their own **Learn** shelf on the home page. The first is **The Lamp Code** (`stories/lamp-code/`), on binary numbers. It is a pilot: the point is to find out whether people learn from it before building more.
+A learning room is a story whose puzzles are the lesson: you can only open its locks by using the idea it teaches. They sit on their own **Learn** shelf on the home page. There are four pilots, one for each subject, to find out whether people learn from them before building more:
+
+| Room | Subject | How the locks teach it |
+|---|---|---|
+| **The Lamp Code** (`stories/lamp-code/`) | Computer science: binary numbers | Read binary to open a chest, put binary numbers in order, write 19 in binary on a lighthouse's lamps. |
+| **The Waggle Dance** (`stories/waggle-dance/`) | Nature: how honeybees share directions | Watch a hive by red light (bees barely see red), lay a protractor at the sun, and read the dance's angle and length on a map. |
+| **The Tower Clock** (`stories/tower-clock/`) | Technology: levers and gears | Balance a lever (weight × distance), work out a gear's teeth from the ratio a clock needs, and trace which way each wheel in a train turns. |
+| **The Sorting Machine** (`stories/sorting-machine/`) | AI: how machines learn from examples | Find what a sorting robot really learned (the crate, not the apple), retrain it on a better feature and threshold, and test it on new apples. |
 
 ### Rules for writing one
 
@@ -262,7 +269,8 @@ A learning room is a story whose puzzles are the lesson: you can only open its l
 - **Wrong answers explain.** A `fail` or `nothing` message says what to check, not just "no".
 - **Hints teach.** The first hint gives the idea, the second works an example, the last gives the answer.
 - **Keep it short:** 10–15 minutes and a single room.
-- **Get the facts right.** Unlike a story, a learning room has to be correct. Say where facts come from when they are not common knowledge.
+- **Get the facts right.** Unlike a story, a learning room has to be correct. Say where facts come from when they are not common knowledge. The Waggle Dance's calibration (about 50 m per waggle) matches measured honeybee dances; its debrief credits Karl von Frisch.
+- **Make the wrong answers the usual mistakes.** The meadow map has a meadow for each common misreading of the dance (the wrong side of the sun, measuring from north, the wrong distance), and the sorting robot's chart has a feature that looks perfect but is the shortcut.
 
 ### The `learn` option
 
